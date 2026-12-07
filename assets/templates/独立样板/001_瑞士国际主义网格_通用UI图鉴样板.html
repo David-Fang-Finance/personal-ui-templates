@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>001 瑞士国际主义网格 — 通用 UI 元素图鉴样板</title>
+<style>
+  :root {
+    --bg: #F4F3EF;
+    --surface: #FFFFFF;
+    --surface-alt: #EAE8E1;
+    --fg: #111111;
+    --muted: #5C5B57;
+    --accent: #E02424;
+    --accent-fg: #FFFFFF;
+    --border: #111111;
+    --border-soft: #D6D3CB;
+    --radius: 0px;
+    --font: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --ok: #15803D;
+    --warn: #B45309;
+    --err: #DC2626;
+    --info: #1D4ED8;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(17,17,17,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17,17,17,.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--fg);
+    font-family: var(--font);
+    line-height: 1.55;
+    padding-bottom: 80px;
+  }
+
+  /* 1. 顶部导航栏 */
+  .navbar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; letter-spacing: .04em; text-transform: uppercase; }
+  .brand-dot { width: 14px; height: 14px; background: var(--accent); display: inline-block; }
+  .nav-links { display: flex; gap: 20px; font-size: 13px; font-weight: 600; }
+  .nav-links a { color: var(--fg); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+  .nav-links a:hover, .nav-links a.active { border-bottom-color: var(--accent); }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; gap: 36px; }
+
+  /* 面包屑与页头 */
+  .breadcrumb { display: flex; gap: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono); margin-bottom: 12px; }
+  .breadcrumb span:last-child { color: var(--fg); font-weight: 700; }
+  .hero {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    padding: 32px;
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: end;
+  }
+  @media(max-width:820px){ .hero { grid-template-columns: 1fr; } .nav-links { display: none; } }
+  .hero-kicker { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+  .hero h1 { margin: 0 0 12px; font-size: 36px; line-height: 1.15; letter-spacing: -.02em; }
+  .hero p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 56ch; }
+  .hero-meta { display: flex; flex-direction: column; gap: 10px; border-left: 2px solid var(--border); padding-left: 20px; font-size: 12.5px; }
+  @media(max-width:820px){ .hero-meta { border-left: none; border-top: 2px solid var(--border); padding-left: 0; padding-top: 16px; } }
+
+  /* 通用区块标题 */
+  .sec-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 8px; margin-bottom: 20px;
+  }
+  .sec-head h2 { margin: 0; font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+  .sec-head small { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  .panel {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media(max-width:900px){ .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media(max-width:640px){ .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  /* 2. 视觉规范 Tokens */
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  @media(max-width:640px){ .swatches { grid-template-columns: repeat(2, 1fr); } }
+  .swatch { border: 1.5px solid var(--border); background: var(--surface); }
+  .swatch-color { height: 56px; border-bottom: 1.5px solid var(--border); }
+  .swatch-info { padding: 8px 10px; font-family: var(--mono); font-size: 11.5px; }
+  .swatch-info b { display: block; font-family: var(--font); font-size: 12px; margin-bottom: 2px; }
+
+  .type-scale > * { margin: 0 0 10px; }
+  .type-scale h1 { font-size: 28px; }
+  .type-scale h2 { font-size: 22px; }
+  .type-scale h3 { font-size: 17px; }
+  .type-scale p { font-size: 14px; color: var(--muted); }
+  .type-scale code { font-family: var(--mono); background: var(--surface-alt); padding: 2px 6px; font-size: 12.5px; border: 1px solid var(--border-soft); }
+  .type-scale blockquote { margin: 12px 0 0; padding: 10px 14px; border-left: 4px solid var(--accent); background: var(--surface-alt); font-size: 13.5px; }
+
+  /* 3. 按钮与操作控件 */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    font-family: var(--font); font-size: 13px; font-weight: 700;
+    padding: 8px 16px; border-radius: var(--radius);
+    border: 1.5px solid var(--border); cursor: pointer;
+    transition: transform .1s, opacity .15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .btn-dark { background: var(--fg); color: var(--surface); }
+  .btn-outline { background: transparent; color: var(--fg); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--fg); }
+  .btn-ghost:hover { background: var(--surface-alt); }
+  .btn-danger { background: #FFF1F2; color: var(--err); border-color: var(--err); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-group { display: inline-flex; }
+  .btn-group .btn { border-right-width: 0; }
+  .btn-group .btn:last-child { border-right-width: 1.5px; }
+
+  /* 4. 表单与输入元素 */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 12.5px; font-weight: 700; }
+  .input, .select, .textarea {
+    width: 100%; padding: 9px 12px;
+    border: 1.5px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); color: var(--fg); font-family: inherit; font-size: 13.5px;
+  }
+  .input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search-wrap { position: relative; }
+  .search-wrap .input { padding-left: 34px; }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); }
+  .check-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 13px; margin: 10px 0; }
+  .check-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .switch {
+    appearance: none; width: 40px; height: 22px; background: var(--surface-alt);
+    border: 1.5px solid var(--border); position: relative; cursor: pointer; vertical-align: middle;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px;
+    background: var(--fg); transition: left .15s;
+  }
+  .switch:checked { background: var(--accent); border-color: var(--accent); }
+  .switch:checked::after { left: 20px; background: #FFF; }
+  .range { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* 5. 导航结构元素：Tabs, Accordion, Pagination */
+  .tabs-bar { display: flex; border-bottom: 2px solid var(--border); gap: 4px; margin-bottom: 14px; }
+  .tab-btn {
+    padding: 8px 16px; border: 1.5px solid transparent; border-bottom: none;
+    background: transparent; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--muted);
+  }
+  .tab-btn.active { background: var(--fg); color: var(--surface); border-color: var(--border); }
+  .tab-pane { display: none; font-size: 13.5px; color: var(--muted); padding: 6px 0; }
+  .tab-pane.active { display: block; }
+
+  .acc-item { border: 1.5px solid var(--border); margin-bottom: -1.5px; }
+  .acc-btn {
+    width: 100%; text-align: left; background: var(--surface); border: none;
+    padding: 12px 14px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; color: var(--fg);
+  }
+  .acc-body { display: none; padding: 0 14px 12px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border-soft); padding-top: 10px; }
+  .acc-item.open .acc-body { display: block; }
+
+  .pagination { display: flex; gap: 6px; margin-top: 14px; }
+  .page-btn {
+    min-width: 34px; height: 34px; border: 1.5px solid var(--border);
+    background: var(--surface); font-family: var(--mono); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .page-btn.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
+
+  /* 6. 数据与信息展示 */
+  .kpi { border: 1.5px solid var(--border); background: var(--surface); padding: 16px; }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  .kpi-val { font-size: 28px; font-weight: 900; font-family: var(--mono); margin: 6px 0 4px; }
+  .kpi-delta { font-size: 12px; font-family: var(--mono); font-weight: 700; color: var(--ok); }
+  .kpi-delta.down { color: var(--err); }
+
+  .card { border: 1.5px solid var(--border); background: var(--surface); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .card-top { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 34px; height: 34px; background: var(--fg); color: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; font-family: var(--mono); }
+  .card h3 { margin: 0; font-size: 16px; }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+  .card-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-soft); }
+  th { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; border-bottom: 2px solid var(--border); background: var(--surface-alt); }
+
+  .prog-wrap { margin-bottom: 12px; }
+  .prog-head { display: flex; justify-content: space-between; font-size: 12px; font-family: var(--mono); margin-bottom: 4px; }
+  .prog-track { height: 10px; background: var(--surface-alt); border: 1.5px solid var(--border); }
+  .prog-fill { height: 100%; background: var(--accent); }
+
+  .timeline { border-left: 2px solid var(--border); padding-left: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .tl-item { position: relative; }
+  .tl-item::before { content: ""; position: absolute; left: -22px; top: 5px; width: 10px; height: 10px; background: var(--accent); border: 1.5px solid var(--border); }
+  .tl-time { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .tl-title { font-weight: 700; font-size: 13.5px; }
+
+  /* 7. 状态、徽章、提示条、弹窗与 Toast */
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .badge { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 3px 9px; border: 1.5px solid var(--border); background: var(--surface); }
+  .badge.solid { background: var(--fg); color: var(--surface); }
+  .badge.accent { background: var(--accent); color: #FFF; border-color: var(--accent); }
+  .badge.ok { color: var(--ok); border-color: var(--ok); background: #F0FDF4; }
+  .badge.warn { color: var(--warn); border-color: var(--warn); background: #FFFBEB; }
+  .badge.err { color: var(--err); border-color: var(--err); background: #FEF2F2; }
+
+  .alerts { display: flex; flex-direction: column; gap: 10px; }
+  .alert { padding: 10px 14px; border: 1.5px solid var(--border); border-left-width: 5px; font-size: 13px; background: var(--surface); }
+  .alert.info { border-left-color: var(--info); }
+  .alert.ok { border-left-color: var(--ok); }
+  .alert.warn { border-left-color: var(--warn); }
+  .alert.err { border-left-color: var(--err); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(17,17,17,.55);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal { background: var(--surface); border: 2px solid var(--border); max-width: 440px; width: 100%; padding: 24px; }
+  .modal h3 { margin: 0 0 8px; }
+  .modal p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); }
+  .toast {
+    position: fixed; right: 24px; bottom: 24px; z-index: 110;
+    background: var(--fg); color: var(--surface); border: 2px solid var(--accent);
+    padding: 12px 18px; font-size: 13px; font-weight: 700; display: none;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="brand"><span class="brand-dot"></span> SYSTEM 001 / SWISS GRID</div>
+  <div class="nav-links">
+    <a href="#tokens" class="active">基础规范</a>
+    <a href="#controls">按钮与表单</a>
+    <a href="#nav">导航结构</a>
+    <a href="#data">数据展示</a>
+    <a href="#feedback">状态反馈</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-outline" onclick="showToast('已复制当前风格 CSS 变量')">复制变量</button>
+    <button class="btn btn-primary" onclick="openModal()">打开弹窗</button>
+  </div>
+</nav>
+
+<main class="container">
+  <!-- 页头与面包屑 -->
+  <div>
+    <div class="breadcrumb"><span>UI 图鉴</span> / <span>01 现代极简</span> / <span>001 瑞士国际主义网格</span></div>
+    <section class="hero">
+      <div>
+        <div class="hero-kicker">STYLE SPECIMEN #001 · UNIVERSAL UI KIT</div>
+        <h1>瑞士国际主义网格<br>通用界面元素参考</h1>
+        <p>高对比黑白基调、绝对直角、严谨网格对齐与瑞士红视觉锚点。本页集中展示该风格下的基础规范、导航、按钮、表单、数据表格与交互反馈组件，方便直接复用。</p>
+      </div>
+      <div class="hero-meta">
+        <div><b>核心特征：</b>0px 直角 / 粗黑线框 / 网格底纹</div>
+        <div><b>适用场景：</b>效率工具、开发文档、作品集、数据看板</div>
+        <div class="btn-row" style="margin-top:6px">
+          <button class="btn btn-primary" onclick="showToast('触发了主操作反馈')">主操作按钮</button>
+          <button class="btn btn-outline" onclick="openModal()">查看弹窗</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 1. 视觉规范基础 -->
+  <section id="tokens">
+    <div class="sec-head"><h2>01 / 视觉规范基础 (Tokens)</h2><small>COLORS & TYPOGRAPHY</small></div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="swatches">
+          <div class="swatch"><div class="swatch-color" style="background:#F4F3EF"></div><div class="swatch-info"><b>背景底色</b>#F4F3EF</div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#FFFFFF"></div><div class="swatch-info"><b>卡片表面</b>#FFFFFF</div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#111111"></div><div class="swatch-info"><b>主文字/框</b>#111111</div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#5C5B57"></div><div class="swatch-info"><b>次级文字</b>#5C5B57</div></div>
+          <div class="swatch"><div class="swatch-color" style="background:#E02424"></div><div class="swatch-info"><b>强调色</b>#E02424</div></div>
+        </div>
+      </div>
+      <div class="panel type-scale">
+        <h1>H1 主标题排版 28px</h1>
+        <h2>H2 区块标题排版 22px</h2>
+        <h3>H3 卡片标题排版 17px</h3>
+        <p>正文段落样式：清晰易读的中文字体与等宽代码 <code>--radius: 0px</code> 混排示例。</p>
+        <blockquote>引用块样式：网格系统是一种秩序工具，帮助信息在复杂界面中保持绝对清晰。</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 按钮与表单 -->
+  <section id="controls">
+    <div class="sec-head"><h2>02 / 按钮、控件与表单 (Controls & Forms)</h2><small>INTERACTIVE ELEMENTS</small></div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="field"><label>按钮体系 (Buttons)</label></div>
+        <div class="btn-row" style="margin-bottom:16px">
+          <button class="btn btn-primary" onclick="showToast('主按钮点击')">主按钮 Primary</button>
+          <button class="btn btn-dark">次按钮 Dark</button>
+          <button class="btn btn-outline">描边 Outline</button>
+          <button class="btn btn-ghost">幽灵 Ghost</button>
+          <button class="btn btn-danger">危险 Danger</button>
+          <button class="btn btn-outline" disabled>禁用 Disabled</button>
+        </div>
+        <div class="field"><label>按钮组 (Button Group)</label></div>
+        <div class="btn-group" style="margin-bottom:18px">
+          <button class="btn btn-dark">日视图</button>
+          <button class="btn btn-outline">周视图</button>
+          <button class="btn btn-outline">月视图</button>
+        </div>
+        <div class="field">
+          <label>滑块调节 (Slider): <span id="rangeVal" style="font-family:var(--mono)">68%</span></label>
+          <input class="range" type="range" min="0" max="100" value="68" oninput="rangeVal.textContent=this.value+'%'" />
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" checked /> 复选框 A</label>
+          <label><input type="checkbox" /> 复选框 B</label>
+          <label><input type="radio" name="r1" checked /> 单选 1</label>
+          <label><input type="radio" name="r1" /> 单选 2</label>
+          <label><input type="checkbox" class="switch" checked /> 开关</label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="field">
+          <label>带图标搜索框 (Search)</label>
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input class="input" placeholder="输入关键词搜索模块、文档或配置..." />
+          </div>
+        </div>
+        <div class="grid-2" style="gap:12px">
+          <div class="field">
+            <label>文本输入 (Input)</label>
+            <input class="input" value="Design System v2.4" />
+          </div>
+          <div class="field">
+            <label>下拉选择 (Select)</label>
+            <select class="select">
+              <option>默认紧凑密度</option>
+              <option>标准舒适密度</option>
+              <option>宽屏展示模式</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>多行文本域 (Textarea)</label>
+          <textarea class="textarea" rows="3" placeholder="在这里输入备注、说明或 JSON 配置..."></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 导航与结构元素 -->
+  <section id="nav">
+    <div class="sec-head"><h2>03 / 导航与容器结构 (Navigation & Disclosure)</h2><small>TABS / ACCORDION / PAGINATION</small></div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="tabs-bar">
+          <button class="tab-btn active" onclick="switchTab(0,this)">概览面板</button>
+          <button class="tab-btn" onclick="switchTab(1,this)">接口配置</button>
+          <button class="tab-btn" onclick="switchTab(2,this)">变更日志</button>
+        </div>
+        <div class="tab-pane active">选项卡 1 内容：展示当前工作区的基础摘要信息与快捷入口，点击上方标签可实时切换。</div>
+        <div class="tab-pane">选项卡 2 内容：支持自定义 Endpoint、鉴权 Header 与本地缓存策略配置。</div>
+        <div class="tab-pane">选项卡 3 内容：v2.4 优化了响应式断点，新增深色与高对比度令牌规范。</div>
+
+        <div class="pagination" id="pager">
+          <button class="page-btn" onclick="setPage(1)">«</button>
+          <button class="page-btn active" onclick="setPage(1)">1</button>
+          <button class="page-btn" onclick="setPage(2)">2</button>
+          <button class="page-btn" onclick="setPage(3)">3</button>
+          <button class="page-btn" onclick="setPage(4)">4</button>
+          <button class="page-btn" onclick="setPage(4)">»</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="acc-item open">
+          <button class="acc-btn" onclick="this.parentElement.classList.toggle('open')"><span>折叠面板 01：如何复用这套样式？</span><span>+</span></button>
+          <div class="acc-body">直接复制顶部 <code>:root</code> 中的 CSS 变量和基础组件类，即可快速套用到任意静态页或前端项目中。</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-btn" onclick="this.parentElement.classList.toggle('open')"><span>折叠面板 02：是否支持移动端自适应？</span><span>+</span></button>
+          <div class="acc-body">所有多列网格均内置媒体查询断点，在平板与手机端会自动折叠为双列或单列排布。</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-btn" onclick="this.parentElement.classList.toggle('open')"><span>折叠面板 03：零外部依赖说明</span><span>+</span></button>
+          <div class="acc-body">纯原生 HTML + CSS + 少量 JS，无 CDN 外部字体或框架依赖，断网也能秒开。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 数据与信息展示 -->
+  <section id="data">
+    <div class="sec-head"><h2>04 / 数据与信息展示 (Data Display)</h2><small>KPI / CARDS / TABLE / TIMELINE</small></div>
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="kpi"><div class="kpi-label">活跃节点</div><div class="kpi-val">1,284</div><div class="kpi-delta">▲ +12.4%</div></div>
+      <div class="kpi"><div class="kpi-label">平均延迟</div><div class="kpi-val">24ms</div><div class="kpi-delta">▲ -3.1ms</div></div>
+      <div class="kpi"><div class="kpi-label">任务完成率</div><div class="kpi-val">98.6%</div><div class="kpi-delta">▲ +0.8%</div></div>
+      <div class="kpi"><div class="kpi-label">异常告警</div><div class="kpi-val">03</div><div class="kpi-delta down">▼ +1 今日</div></div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-top"><div class="avatar">A1</div><div><h3>模块化工作流引擎</h3><small style="color:var(--muted)">核心组件 · v2.4</small></div></div>
+        <p>支持可视化编排与定时触发，适用于自动化数据处理与日常任务调度。</p>
+        <div class="card-foot"><span class="badge ok">运行中</span><button class="btn btn-outline" style="padding:4px 10px;font-size:12px">查看详情 →</button></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><div class="avatar">B2</div><div><h3>静态资源分发网关</h3><small style="color:var(--muted)">边缘网络 · 全球</small></div></div>
+        <p>零后端架构下的极速缓存策略，自动压缩静态文件并提供毫秒级响应。</p>
+        <div class="card-foot"><span class="badge accent">推荐</span><button class="btn btn-outline" style="padding:4px 10px;font-size:12px">查看详情 →</button></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><div class="avatar">C3</div><div><h3>视觉设计令牌库</h3><small style="color:var(--muted)">设计系统 · 通用</small></div></div>
+        <p>统一管理色彩、圆角、边框与排版阶梯，支持一键切换多套主题风格。</p>
+        <div class="card-foot"><span class="badge">草稿</span><button class="btn btn-outline" style="padding:4px 10px;font-size:12px">查看详情 →</button></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>编号</th><th>项目名称</th><th>状态</th><th>进度</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:var(--mono)">#01</td><td>主站导航重构</td><td><span class="badge ok">已完成</span></td><td style="font-family:var(--mono)">100%</td></tr>
+            <tr><td style="font-family:var(--mono)">#02</td><td>表单校验组件</td><td><span class="badge warn">进行中</span></td><td style="font-family:var(--mono)">72%</td></tr>
+            <tr><td style="font-family:var(--mono)">#03</td><td>暗色模式适配</td><td><span class="badge err">待修复</span></td><td style="font-family:var(--mono)">35%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="prog-wrap">
+          <div class="prog-head"><span>存储空间占用</span><span>74%</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:74%"></div></div>
+        </div>
+        <div class="timeline" style="margin-top:16px">
+          <div class="tl-item"><div class="tl-time">10:42 · 今日</div><div class="tl-title">发布 v2.4 通用组件规范</div></div>
+          <div class="tl-item"><div class="tl-time">09:15 · 今日</div><div class="tl-title">完成网格系统响应式测试</div></div>
+          <div class="tl-item"><div class="tl-time">昨日 · 18:30</div><div class="tl-title">初始化 500 套主题令牌表</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 状态与反馈 -->
+  <section id="feedback">
+    <div class="sec-head"><h2>05 / 状态、徽章与反馈浮层 (Feedback)</h2><small>BADGES / ALERTS / MODAL / TOAST</small></div>
+    <div class="panel">
+      <div class="badges">
+        <span class="badge">默认标签</span>
+        <span class="badge solid">反色标签</span>
+        <span class="badge accent">强调标签</span>
+        <span class="badge ok">成功状态</span>
+        <span class="badge warn">警告提示</span>
+        <span class="badge err">错误异常</span>
+      </div>
+      <div class="alerts">
+        <div class="alert info"><b>信息提示：</b>当前页面为通用 UI 元素图鉴样板，所有组件均已适配当前风格。</div>
+        <div class="alert ok"><b>操作成功：</b>配置已保存至本地浏览器，刷新页面后依然生效。</div>
+        <div class="alert warn"><b>注意警告：</b>检测到部分自定义样式未设置降级字体，建议补充无衬线回退。</div>
+        <div class="alert err"><b>错误反馈：</b>请求超时，请检查网络连接或稍后重试。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 弹窗演示 -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="hero-kicker" style="margin-bottom:4px">MODAL DIALOG</div>
+    <h3>通用弹窗组件演示</h3>
+    <p>这是当前风格下的模态对话框样式，包含遮罩层、高对比边框与底部操作按钮组，点击遮罩或按钮即可关闭。</p>
+    <div class="btn-row" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="closeModal();showToast('已确认弹窗操作')">确认执行</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast 轻提示 -->
+<div class="toast" id="toast"></div>
+
+<script>
+  function switchTab(idx, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach((p, i) => p.classList.toggle('active', i === idx));
+    btn.classList.add('active');
+  }
+  function setPage(p) {
+    document.querySelectorAll('#pager .page-btn').forEach(b => b.classList.toggle('active', b.textContent == p));
+  }
+  function openModal() { document.getElementById('modalBg').classList.add('show'); }
+  function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>

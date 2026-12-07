@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>58 思维导图 / 节点画布 — UI风格参考</title>
+<style>*{box-sizing:border-box;}
+body{margin:0;min-height:100vh;background-color:#18181B;background-image:radial-gradient(#3F3F46 1px,transparent 1px);background-size:20px 20px;color:#F4F4F5;font-family:-apple-system,"PingFang SC",sans-serif;padding:32px 24px;}
+.grid{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:26px;}
+.node{background:#27272A;border:1.5px solid #52525B;border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.4);}
+.nhdr{background:#3F3F46;padding:8px 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+.port{width:10px;height:10px;border-radius:50%;background:#38BDF8;display:inline-block;}
+.nbody{padding:16px;}
+</style>
+</head>
+<body>
+
+<h2 style="max-width:1160px;margin:0 auto 24px">🕸️ 58 节点工作流画布 · NODE GRAPH</h2>
+<div class="grid" id="app"></div>
+
+<script>const DATA = [{"id": "c1", "name": "AI+∞ 开发者创作大赛 · 自动试玩与测试 Agent 赛道", "org": "魔搭 ModelScope × 盛趣游戏", "summary": "构建自主探索游戏场景、发现 Bug 并生成报告的红队测试 Agent。", "track": "开发/Agent", "ai_mode": "纯 AI 原生", "workload": "重度", "region": "全球可领", "voting": false, "is_new": true, "status": "active", "deadline": "2026-12-28", "days_left": 22, "url": "https://modelscope.cn", "prizes": ["50,000元 × 1", "20,000元 × 2", "5,000元 × 5"]}, {"id": "c2", "name": "即梦 AI 60秒微短剧奇想创作赛", "org": "即梦 AI 官方", "summary": "使用 AI 视频工具创作 60 秒内完整剧情短片，鼓励超现实脑洞。", "track": "AI视频/短剧", "ai_mode": "纯 AI 原生", "workload": "中度", "region": "全球可领", "voting": false, "is_new": true, "status": "active", "deadline": "2026-12-18", "days_left": 12, "url": "https://jimeng.jianying.com", "prizes": ["30,000元 × 1", "10,000元 × 3", "2,000元 × 15"]}, {"id": "c3", "name": "Global AI Hackathon: Autonomous Workflows", "org": "Lablab.ai × Anthropic", "summary": "48小时在线黑客松，打造自动化办公或个人效率工作流原型。", "track": "开发/Agent", "ai_mode": "纯 AI 原生", "workload": "中度", "region": "地区受限", "voting": false, "is_new": false, "status": "active", "deadline": "2026-12-12", "days_left": 6, "url": "https://lablab.ai", "prizes": ["$10,000 × 1", "$5,000 × 2", "$2,000 API × 5"]}, {"id": "c4", "name": "2026 新锐品牌视觉与包装设计奖", "org": "站酷 × 联合品牌方", "summary": "允许 AI 辅助概念生成与视觉延展，提交主视觉海报与包装图。", "track": "平面/视觉", "ai_mode": "允许 AI 辅助", "workload": "轻度", "region": "全球可领", "voting": true, "is_new": false, "status": "active", "deadline": "2026-12-22", "days_left": 16, "url": "https://zcool.com.cn", "prizes": ["15,000元 × 1", "5,000元 × 3", "Wacom 数位板 × 5"]}, {"id": "c5", "name": "可灵 AI 视觉创意海报闪电赛", "org": "可灵 AI 社区", "summary": "围绕“未来城市日常”生成单张高概念海报，几小时出活。", "track": "平面/视觉", "ai_mode": "纯 AI 原生", "workload": "轻度", "region": "全球可领", "voting": false, "is_new": true, "status": "active", "deadline": "2026-12-10", "days_left": 4, "url": "https://klingai.com", "prizes": ["8,000元 × 1", "3,000元 × 3", "会员年卡 × 20"]}, {"id": "c6", "name": "开源社区 AI 吉祥物角色设计征集", "org": "GitHub OpenSource", "summary": "设计二次元/机能风吉祥物三视图与表情包，欢迎 AI 辅助细化。", "track": "平面/视觉", "ai_mode": "允许 AI 辅助", "workload": "中度", "region": "全球可领", "voting": true, "is_new": false, "status": "active", "deadline": "2027-01-05", "days_left": 30, "url": "https://github.com", "prizes": ["$3,000 × 1", "$1,000 × 2", "机械键盘 × 5"]}];
+const KEY = 'cy_50_ref';
+const getMy = () => { try { return JSON.parse(localStorage.getItem(KEY)||'{}'); } catch { return {}; } };
+const toggle = (id) => { const m=getMy(); m[id]?delete m[id]:m[id]=1; localStorage.setItem(KEY,JSON.stringify(m)); if(window.render) render(); };
+
+window.render=()=>{const m=getMy();app.innerHTML=DATA.map(c=>`<div class="node">
+  <div class="nhdr"><span><span class="port"></span> ${c.track}</span><span>${c.deadline}</span></div>
+  <div class="nbody">
+    <h3 style="margin:0 0 8px;font-size:16px">${c.name}</h3>
+    <div style="font-size:12.5px;color:#A1A1AA;margin-bottom:10px">${c.prizes.join(' → ')}</div>
+    <button onclick="toggle('${c.id}')" style="background:${m[c.id]?'#38BDF8':'#3F3F46'};color:${m[c.id]?'#000':'#FFF'};border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600">${m[c.id]?'● CONNECTED':'○ CONNECT'}</button>
+  </div>
+</div>`).join('');};render();
+</script>
+</body>
+</html>

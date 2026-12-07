@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>21 左筛选面板+右卡片表格混排 — 手绘草图速写</title>
+<style>:root{--bg:#FDFCF7;--surf:#FFFFFF;--surf2:#FEF08A;--fg:#1E293B;--muted:#64748B;--acc:#2563EB;--acc-fg:#FFFFFF;--bd:#1E293B;--r:14px 4px 16px 6px;--bw:2px;--sh:3px 4px 0 #1E293B;--font:'Comic Sans MS','PingFang SC',cursive,sans-serif;}
+body{background-image:radial-gradient(#CBD5E1 1px,transparent 1px);background-size:18px 18px;}
+
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13.5px;line-height:1.55;min-height:100vh;}
+h1,h2,h3,h4,p{margin:0;}
+.muted{color:var(--muted);}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.col{display:flex;flex-direction:column;gap:14px;}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+@media(max-width:960px){.g3,.g4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr;}}
+
+.panel,.card{background:var(--surf);border:var(--bw) solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:18px;}
+.sub-box{background:var(--surf2);border:var(--bw) solid var(--bd);border-radius:var(--r);padding:12px;}
+.sec-hd{display:flex;align-items:baseline;justify-content:space-between;border-bottom:var(--bw) solid var(--bd);padding-bottom:8px;margin-bottom:14px;}
+.sec-hd h2{font-size:15px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;}
+.sec-hd small{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:700;border-radius:var(--r);border:var(--bw) solid var(--bd);background:var(--surf);color:var(--fg);cursor:pointer;transition:transform .1s,opacity .15s;}
+.btn:hover{opacity:.88;}.btn:active{transform:translateY(1px);}
+.btn-pri{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+.btn-sub{background:var(--surf2);color:var(--fg);}
+.btn-ghost{background:transparent;border-color:transparent;}
+.btn-err{background:rgba(220,38,38,.12);color:#DC2626;border-color:#DC2626;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-sm{padding:4px 10px;font-size:11.5px;}
+.btn-grp{display:inline-flex;}.btn-grp .btn{border-radius:0;margin-left:-1px;}.btn-grp .btn:first-child{border-radius:var(--r) 0 0 var(--r);margin-left:0;}.btn-grp .btn:last-child{border-radius:0 var(--r) var(--r) 0;}
+
+/* Badges & Alerts */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;font-size:11px;font-weight:700;border-radius:999px;border:1px solid var(--bd);background:var(--surf2);color:var(--fg);}
+.badge.acc{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+.badge.ok{color:#15803D;border-color:#15803D;background:rgba(21,128,61,.1);}
+.badge.warn{color:#B45309;border-color:#B45309;background:rgba(180,83,9,.1);}
+.badge.err{color:#DC2626;border-color:#DC2626;background:rgba(220,38,38,.1);}
+.alert{padding:10px 14px;border:var(--bw) solid var(--bd);border-left:4px solid var(--acc);border-radius:var(--r);background:var(--surf2);font-size:12.5px;}
+.alert.ok{border-left-color:#15803D;}.alert.warn{border-left-color:#B45309;}.alert.err{border-left-color:#DC2626;}
+
+/* Zero-Native Form Controls */
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:12px;font-weight:700;}
+.c-input,.c-ta{width:100%;padding:8px 11px;border-radius:var(--r);border:var(--bw) solid var(--bd);background:var(--surf2);color:var(--fg);font-family:inherit;font-size:12.5px;outline:none;}
+.c-input:focus,.c-ta:focus{border-color:var(--acc);}
+.c-select{position:relative;width:100%;}
+.c-select-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:var(--r);border:var(--bw) solid var(--bd);background:var(--surf2);color:var(--fg);cursor:pointer;font-size:12.5px;font-family:inherit;}
+.c-select-menu{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:80;background:var(--surf);border:var(--bw) solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);display:none;overflow:hidden;}
+.c-select.open .c-select-menu{display:block;}
+.c-select-opt{padding:7px 11px;font-size:12.5px;cursor:pointer;}
+.c-select-opt:hover,.c-select-opt.active{background:var(--acc);color:var(--acc-fg);}
+
+.c-switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:12.5px;}
+.c-switch-tr{width:38px;height:20px;border-radius:999px;border:1px solid var(--bd);background:var(--surf2);position:relative;transition:background .15s;}
+.c-switch-th{width:14px;height:14px;border-radius:999px;background:var(--fg);position:absolute;top:2px;left:2px;transition:left .15s;}
+.c-switch.on .c-switch-tr{background:var(--acc);border-color:var(--acc);}.c-switch.on .c-switch-th{left:20px;background:var(--acc-fg);}
+
+.c-check,.c-radio{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-size:12.5px;}
+.c-check-bx{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--bd);background:var(--surf2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;}
+.c-check.on .c-check-bx{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+.c-radio-dot{width:16px;height:16px;border-radius:999px;border:1.5px solid var(--bd);background:var(--surf2);display:inline-flex;align-items:center;justify-content:center;}
+.c-radio.on .c-radio-dot{border-color:var(--acc);}.c-radio.on .c-radio-dot::after{content:"";width:8px;height:8px;border-radius:999px;background:var(--acc);}
+
+.c-slider{display:flex;align-items:center;gap:10px;width:100%;}
+.c-slider-tr{flex:1;height:8px;border-radius:999px;background:var(--surf2);border:1px solid var(--bd);cursor:pointer;overflow:hidden;}
+.c-slider-fl{height:100%;background:var(--acc);pointer-events:none;}
+.c-slider-vl{font-family:ui-monospace,monospace;font-size:11.5px;min-width:34px;text-align:right;}
+
+/* Tabs, Accordion, Pagination, Table, Timeline, Progress */
+.tabs-hd{display:flex;gap:4px;border-bottom:var(--bw) solid var(--bd);margin-bottom:12px;flex-wrap:wrap;}
+.tab-b{padding:7px 14px;border:none;background:transparent;color:var(--muted);font-weight:700;font-size:12.5px;cursor:pointer;border-bottom:2px solid transparent;}
+.tab-b.active{color:var(--acc);border-bottom-color:var(--acc);}
+.tab-p{display:none;font-size:13px;color:var(--muted);}.tab-p.active{display:block;}
+
+.acc-it{border:var(--bw) solid var(--bd);border-radius:var(--r);margin-bottom:8px;overflow:hidden;background:var(--surf);}
+.acc-hd{width:100%;text-align:left;padding:10px 14px;background:transparent;border:none;color:var(--fg);font-weight:700;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;}
+.acc-bd{display:none;padding:0 14px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--bd);padding-top:10px;}
+.acc-it.open .acc-bd{display:block;}
+
+.pager{display:flex;gap:6px;flex-wrap:wrap;}
+.pg-b{min-width:30px;height:30px;border:var(--bw) solid var(--bd);border-radius:var(--r);background:var(--surf);color:var(--fg);font-weight:700;font-size:12px;cursor:pointer;}
+.pg-b.active{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);}
+th{font-family:ui-monospace,monospace;font-size:11px;text-transform:uppercase;background:var(--surf2);}
+
+.prog-hd{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;}
+.prog-tr{height:8px;background:var(--surf2);border-radius:999px;border:1px solid var(--bd);overflow:hidden;}
+.prog-fl{height:100%;background:var(--acc);}
+
+.tl{border-left:2px solid var(--bd);padding-left:14px;display:flex;flex-direction:column;gap:12px;}
+.tl-it{position:relative;}.tl-it::before{content:"";position:absolute;left:-20px;top:4px;width:9px;height:9px;border-radius:999px;background:var(--acc);}
+.avatar{width:34px;height:34px;border-radius:var(--r);background:var(--acc);color:var(--acc-fg);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;flex-shrink:0;}
+
+/* Swatches */
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.sw{border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;background:var(--surf);}
+.sw-c{height:38px;border-bottom:1px solid var(--bd);}.sw-t{padding:5px 7px;font-size:10.5px;font-family:ui-monospace,monospace;}
+
+/* Modal, Drawer, Toast */
+.m-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:200;padding:20px;}
+.m-bg.show{display:flex;}
+.m-box{max-width:440px;width:100%;}
+.dr-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;justify-content:flex-end;z-index:210;}
+.dr-bg.show{display:flex;}
+.dr-box{width:340px;max-width:90vw;height:100%;border-radius:0;overflow:auto;}
+.toast{position:fixed;right:20px;bottom:20px;z-index:250;background:var(--acc);color:var(--acc-fg);padding:10px 16px;border-radius:var(--r);font-weight:700;font-size:12.5px;box-shadow:var(--sh);display:none;}
+.toast.show{display:block;}
+
+.ly{max-width:1240px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:20px;}.sp{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;}@media(max-width:900px){.sp{grid-template-columns:1fr;}}</style>
+</head>
+<body>
+<header class="panel between" style="border-radius:0;border-left:0;border-right:0;border-top:0;padding:12px 24px;position:sticky;top:0;z-index:50">
+      <div class="row"><b>UI #21 · 左筛选面板+右卡片表格混排</b><span class="badge">手绘草图速写</span></div>
+      <div class="row"><button class="btn btn-sm" onclick="drBg.classList.add('show')">抽屉</button><button class="btn btn-sm btn-pri" onclick="mBg.classList.add('show')">弹窗</button></div>
+    </header><main class="ly"><div class="sp"><div class="panel col">
+      <div class="sec-hd"><h2>视觉规范 Tokens</h2><small>COLORS & TYPE</small></div>
+      <div class="swatches">
+        <div class="sw"><div class="sw-c" style="background:#FDFCF7"></div><div class="sw-t">BG</div></div>
+        <div class="sw"><div class="sw-c" style="background:#FFFFFF"></div><div class="sw-t">SURF</div></div>
+        <div class="sw"><div class="sw-c" style="background:#1E293B"></div><div class="sw-t">FG</div></div>
+        <div class="sw"><div class="sw-c" style="background:#64748B"></div><div class="sw-t">MUTE</div></div>
+        <div class="sw"><div class="sw-c" style="background:#2563EB"></div><div class="sw-t">ACC</div></div>
+      </div>
+      <div class="sub-box"><b>H2 标题阶梯</b> · <span class="muted">正文与等宽代码</span> <code class="mono">border-radius:14px 4px 16px 6px</code></div>
+    </div><div class="panel col">
+      <div class="between"><span class="badge acc">SKELETON #21 · 左筛选面板+右卡片表格混排</span><span class="mono muted">手绘草图速写</span></div>
+      <h1 style="font-size:26px;line-height:1.2">左筛选面板+右卡片表格混排 — 全要素通用界面骨架</h1>
+      <p class="muted">本页完整内置视觉令牌、零原生表单、导航容器、KPI 指标、数据表格、时间线与交互浮层，全部按「左筛选面板+右卡片表格混排」的空间逻辑重组排布。</p>
+      <div class="row">
+        <button class="btn btn-pri" onclick="mBg.classList.add('show')">打开弹窗 Modal</button>
+        <button class="btn btn-sub" onclick="drBg.classList.add('show')">滑出抽屉 Drawer</button>
+        <button class="btn" onclick="toast('已复制当前骨架 CSS 变量')">复制变量</button>
+      </div>
+    </div></div><div class="g3">
+      <div class="card col"><div class="row"><div class="avatar">A1</div><div><b>模块化工作流引擎</b><div class="muted" style="font-size:11.5px">核心组件 · v2.4</div></div></div><p class="muted" style="font-size:12.5px">支持可视化编排与定时触发，适用于自动化数据处理。</p><div class="between"><span class="badge ok">运行中</span><button class="btn btn-sm" onclick="toast('查看 A1')">详情 →</button></div></div>
+      <div class="card col"><div class="row"><div class="avatar">B2</div><div><b>静态资源分发网关</b><div class="muted" style="font-size:11.5px">边缘网络 · 全球</div></div></div><p class="muted" style="font-size:12.5px">零后端架构下的极速缓存策略，毫秒级响应。</p><div class="between"><span class="badge acc">推荐</span><button class="btn btn-sm" onclick="toast('查看 B2')">详情 →</button></div></div>
+      <div class="card col"><div class="row"><div class="avatar">C3</div><div><b>视觉设计令牌库</b><div class="muted" style="font-size:11.5px">设计系统 · 通用</div></div></div><p class="muted" style="font-size:12.5px">统一管理色彩、圆角、边框与排版阶梯。</p><div class="between"><span class="badge">草稿</span><button class="btn btn-sm" onclick="toast('查看 C3')">详情 →</button></div></div>
+    </div><div class="sp"><div class="panel col">
+      <div class="sec-hd"><h2>导航、选项卡与折叠</h2><small>TABS / ACCORDION</small></div>
+      <div class="tabs-wrap">
+        <div class="tabs-hd"><button class="tab-b active">概览面板</button><button class="tab-b">接口配置</button><button class="tab-b">变更日志</button></div>
+        <div class="tab-p active">选项卡 1：展示当前工作区基础摘要与快捷入口，支持实时切换。</div>
+        <div class="tab-p">选项卡 2：支持自定义 Endpoint、鉴权 Header 与本地缓存策略。</div>
+        <div class="tab-p">选项卡 3：已全面升级为零原生自定义控件与独立空间骨架。</div>
+      </div>
+      <div>
+        <div class="acc-it open"><button class="acc-hd"><span>折叠面板 01：如何直接复用这套骨架？</span><span>+</span></button><div class="acc-bd">直接提取当前 HTML 的布局容器与 CSS 变量，即可快速套用到任意项目。</div></div>
+        <div class="acc-it"><button class="acc-hd"><span>折叠面板 02：零外部依赖说明</span><span>+</span></button><div class="acc-bd">纯原生 HTML + CSS + JS，断网离线秒开。</div></div>
+      </div>
+      <div class="pager"><button class="pg-b">«</button><button class="pg-b active">1</button><button class="pg-b">2</button><button class="pg-b">3</button><button class="pg-b">4</button><button class="pg-b">»</button></div>
+    </div><div class="panel col">
+      <div class="sec-hd"><h2>按钮与零原生控件</h2><small>ZERO-NATIVE</small></div>
+      <div class="row">
+        <button class="btn btn-pri" onclick="toast('主按钮')">主按钮</button>
+        <button class="btn btn-sub">次按钮</button>
+        <button class="btn">描边</button>
+        <button class="btn btn-ghost">幽灵</button>
+        <button class="btn btn-err">危险</button>
+        <button class="btn" disabled>禁用</button>
+      </div>
+      <div class="btn-grp"><button class="btn btn-pri">日视图</button><button class="btn">周视图</button><button class="btn">月视图</button></div>
+      <div class="g2">
+        <div class="field"><label>关键词搜索</label><input class="c-input" placeholder="输入关键词过滤..." /></div>
+        <div class="field"><label>自定义下拉 (非原生)</label>
+          <div class="c-select"><button type="button" class="c-select-btn"><span class="c-select-lbl">默认紧凑密度</span><span>▾</span></button>
+            <div class="c-select-menu"><div class="c-select-opt active">默认紧凑密度</div><div class="c-select-opt">标准舒适密度</div><div class="c-select-opt">宽屏展示模式</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label>自定义滑块 (Slider)</label><div class="c-slider"><div class="c-slider-tr"><div class="c-slider-fl" style="width:68%"></div></div><span class="c-slider-vl">68%</span></div></div>
+      <div class="row">
+        <div class="c-check on"><div class="c-check-bx">✓</div><span>复选 A</span></div>
+        <div class="c-check"><div class="c-check-bx"></div><span>复选 B</span></div>
+        <div class="c-radio on" data-grp="g1"><div class="c-radio-dot"></div><span>单选 1</span></div>
+        <div class="c-radio" data-grp="g1"><div class="c-radio-dot"></div><span>单选 2</span></div>
+        <div class="c-switch on"><div class="c-switch-tr"><div class="c-switch-th"></div></div><span>自动同步</span></div>
+      </div>
+      <div class="field"><label>多行文本域</label><textarea class="c-ta" rows="2" placeholder="输入备注、说明或 JSON 配置..."></textarea></div>
+    </div></div><div class="g4">
+      <div class="card"><div class="muted" style="font-size:11.5px">活跃节点</div><div class="mono" style="font-size:24px;font-weight:900;margin:4px 0">1,284</div><span class="badge ok">▲ +12.4%</span></div>
+      <div class="card"><div class="muted" style="font-size:11.5px">平均延迟</div><div class="mono" style="font-size:24px;font-weight:900;margin:4px 0">24ms</div><span class="badge ok">▲ -3.1ms</span></div>
+      <div class="card"><div class="muted" style="font-size:11.5px">完成率</div><div class="mono" style="font-size:24px;font-weight:900;margin:4px 0">98.6%</div><span class="badge acc">SLA</span></div>
+      <div class="card"><div class="muted" style="font-size:11.5px">异常告警</div><div class="mono" style="font-size:24px;font-weight:900;margin:4px 0">03</div><span class="badge err">▼ +1 今日</span></div>
+    </div><div class="g2">
+      <div class="panel tbl-wrap">
+        <div class="sec-hd"><h2>数据表格</h2><small>TABLE</small></div>
+        <table><thead><tr><th>编号</th><th>项目名称</th><th>状态</th><th>进度</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">#01</td><td>主站导航重构</td><td><span class="badge ok">已完成</span></td><td class="mono">100%</td></tr>
+          <tr><td class="mono">#02</td><td>零原生表单组件</td><td><span class="badge warn">进行中</span></td><td class="mono">72%</td></tr>
+          <tr><td class="mono">#03</td><td>暗色模式适配</td><td><span class="badge err">待修复</span></td><td class="mono">35%</td></tr>
+        </tbody></table>
+      </div>
+      <div class="panel col">
+        <div class="sec-hd"><h2>进度与时间线</h2><small>PROGRESS & TIMELINE</small></div>
+        <div><div class="prog-hd"><span>存储空间占用</span><span class="mono">74%</span></div><div class="prog-tr"><div class="prog-fl" style="width:74%"></div></div></div>
+        <div class="tl">
+          <div class="tl-it"><div class="mono muted" style="font-size:11px">10:42 · 今日</div><b>发布全要素骨架规范</b></div>
+          <div class="tl-it"><div class="mono muted" style="font-size:11px">09:15 · 今日</div><b>完成零原生控件验收</b></div>
+          <div class="tl-it"><div class="mono muted" style="font-size:11px">昨日 · 18:30</div><b>初始化 50 套独立布局</b></div>
+        </div>
+      </div>
+    </div><div class="panel col">
+      <div class="sec-hd"><h2>状态徽章与提示横幅</h2><small>FEEDBACK</small></div>
+      <div class="row"><span class="badge">默认</span><span class="badge acc">强调</span><span class="badge ok">成功</span><span class="badge warn">警告</span><span class="badge err">错误</span></div>
+      <div class="alert"><b>信息提示：</b>当前页面包含全量通用 UI 元素，并完全适配当前骨架结构。</div>
+      <div class="alert ok"><b>操作成功：</b>配置已保存至本地浏览器，刷新后依然生效。</div>
+      <div class="alert warn"><b>注意警告：</b>检测到部分模块正在同步中，请稍候查看。</div>
+      <div class="alert err"><b>错误反馈：</b>请求超时，请检查网络连接或稍后重试。</div>
+    </div></main>
+
+<div class="m-bg" id="mBg" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="panel m-box col">
+    <div class="between"><h3>模态弹窗演示 (Modal)</h3><button class="btn btn-sm" onclick="mBg.classList.remove('show')">✕</button></div>
+    <p class="muted">100% 零原生、继承当前骨架与视觉规范的对话框组件。</p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-sm" onclick="mBg.classList.remove('show')">取消</button>
+      <button class="btn btn-sm btn-pri" onclick="mBg.classList.remove('show');toast('已确认弹窗操作')">确认执行</button>
+    </div>
+  </div>
+</div>
+<div class="dr-bg" id="drBg" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="panel dr-box col">
+    <div class="between"><h3>侧边抽屉 (Drawer)</h3><button class="btn btn-sm" onclick="drBg.classList.remove('show')">✕</button></div>
+    <p class="muted">用于承载次级配置、长表单或进度备注，不破坏主视图结构。</p>
+    <div class="field"><label>备注内容</label><textarea class="c-ta" rows="4" placeholder="输入自定义备注..."></textarea></div>
+    <button class="btn btn-pri" onclick="drBg.classList.remove('show');toast('抽屉配置已保存')">保存并关闭</button>
+  </div>
+</div>
+<div class="toast" id="toastEl"></div>
+<script>
+let _t;
+function toast(m){const e=document.getElementById('toastEl');e.textContent=m;e.classList.add('show');clearTimeout(_t);_t=setTimeout(()=>e.classList.remove('show'),2000);}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('.c-select-btn');
+  if(sb){const w=sb.closest('.c-select');const o=w.classList.contains('open');document.querySelectorAll('.c-select.open').forEach(x=>x.classList.remove('open'));if(!o)w.classList.add('open');return;}
+  const so=e.target.closest('.c-select-opt');
+  if(so){const w=so.closest('.c-select');w.querySelector('.c-select-lbl').textContent=so.textContent;w.querySelectorAll('.c-select-opt').forEach(x=>x.classList.remove('active'));so.classList.add('active');w.classList.remove('open');toast('已选择: '+so.textContent);return;}
+  if(!e.target.closest('.c-select'))document.querySelectorAll('.c-select.open').forEach(x=>x.classList.remove('open'));
+  const sw=e.target.closest('.c-switch');if(sw){sw.classList.toggle('on');return;}
+  const ck=e.target.closest('.c-check');if(ck){ck.classList.toggle('on');ck.querySelector('.c-check-bx').textContent=ck.classList.contains('on')?'✓':'';return;}
+  const rd=e.target.closest('.c-radio');if(rd){const g=rd.dataset.grp;document.querySelectorAll('.c-radio[data-grp="'+g+'"]').forEach(x=>x.classList.remove('on'));rd.classList.add('on');return;}
+  const sl=e.target.closest('.c-slider-tr');if(sl){const r=sl.getBoundingClientRect();const p=Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100)));sl.querySelector('.c-slider-fl').style.width=p+'%';sl.parentElement.querySelector('.c-slider-vl').textContent=p+'%';return;}
+  const tb=e.target.closest('.tab-b');if(tb){const box=tb.closest('.tabs-wrap');const idx=[...tb.parentElement.children].indexOf(tb);tb.parentElement.querySelectorAll('.tab-b').forEach((b,i)=>b.classList.toggle('active',i===idx));box.querySelectorAll('.tab-p').forEach((p,i)=>p.classList.toggle('active',i===idx));return;}
+  const ah=e.target.closest('.acc-hd');if(ah){ah.parentElement.classList.toggle('open');return;}
+  const pg=e.target.closest('.pg-b');if(pg){pg.parentElement.querySelectorAll('.pg-b').forEach(b=>b.classList.remove('active'));pg.classList.add('active');}
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "personal-ui-templates",
+  "version": "1.0.0",
+  "description": "A Codex skill with 648 reusable HTML UI templates",
+  "bin": {
+    "personal-ui-templates": "bin/install.cjs"
+  },
+  "files": ["SKILL.md", "assets", "bin/install.cjs"],
+  "engines": { "node": ">=18" },
+  "private": true
+}

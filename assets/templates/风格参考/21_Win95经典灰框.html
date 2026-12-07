@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>21 Windows 95 经典灰框 — UI风格参考</title>
+<style>*{box-sizing:border-box;}
+body{margin:0;background:#008080;font-family:"SimSun","MS Sans Serif",sans-serif;padding:20px 20px 60px;font-size:13px;}
+.win{max-width:960px;margin:0 auto;background:#C0C0C0;border:2px solid;border-color:#FFF #404040 #404040 #FFF;box-shadow:2px 2px 0 #000;}
+.tbar{background:linear-gradient(90deg,#000080,#1084D0);color:#FFF;padding:4px 8px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;}
+.body{padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+.box{background:#C0C0C0;border:2px solid;border-color:#FFF #808080 #808080 #FFF;padding:10px;}
+.inset{background:#FFF;border:2px solid;border-color:#808080 #FFF #FFF #808080;padding:8px;margin:8px 0;}
+.btn{background:#C0C0C0;border:2px solid;border-color:#FFF #404040 #404040 #FFF;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:12px;text-decoration:none;color:#000;}
+.btn:active{border-color:#404040 #FFF #FFF #404040;}
+.taskbar{position:fixed;bottom:0;left:0;right:0;height:32px;background:#C0C0C0;border-top:2px solid #FFF;display:flex;align-items:center;padding:0 6px;gap:8px;}
+</style>
+</head>
+<body>
+
+<div class="win">
+  <div class="tbar"><span>🖥️ 21 Windows 95 — 比赛大全.exe</span><span>[_] [□] [X]</span></div>
+  <div class="body" id="app"></div>
+</div>
+<div class="taskbar"><button class="btn"><b>🪟 Start</b></button><span style="border:2px inset #FFF;padding:2px 8px;margin-left:auto">23:24</span></div>
+
+<script>const DATA = [{"id": "c1", "name": "AI+∞ 开发者创作大赛 · 自动试玩与测试 Agent 赛道", "org": "魔搭 ModelScope × 盛趣游戏", "summary": "构建自主探索游戏场景、发现 Bug 并生成报告的红队测试 Agent。", "track": "开发/Agent", "ai_mode": "纯 AI 原生", "workload": "重度", "region": "全球可领", "voting": false, "is_new": true, "status": "active", "deadline": "2026-12-28", "days_left": 22, "url": "https://modelscope.cn", "prizes": ["50,000元 × 1", "20,000元 × 2", "5,000元 × 5"]}, {"id": "c2", "name": "即梦 AI 60秒微短剧奇想创作赛", "org": "即梦 AI 官方", "summary": "使用 AI 视频工具创作 60 秒内完整剧情短片，鼓励超现实脑洞。", "track": "AI视频/短剧", "ai_mode": "纯 AI 原生", "workload": "中度", "region": "全球可领", "voting": false, "is_new": true, "status": "active", "deadline": "2026-12-18", "days_left": 12, "url": "https://jimeng.jianying.com", "prizes": ["30,000元 × 1", "10,000元 × 3", "2,000元 × 15"]}, {"id": "c3", "name": "Global AI Hackathon: Autonomous Workflows", "org": "Lablab.ai × Anthropic", "summary": "48小时在线黑客松，打造自动化办公或个人效率工作流原型。", "track": "开发/Agent", "ai_mode": "纯 AI 原生", "workload": "中度", "region": "地区受限", "voting": false, "is_new": false, "status": "active", "deadline": "2026-12-12", "days_left": 6, "url": "https://lablab.ai", "prizes": ["$10,000 × 1", "$5,000 × 2", "$2,000 API × 5"]}, {"id": "c4", "name": "2026 新锐品牌视觉与包装设计奖", "org": "站酷 × 联合品牌方", "summary": "允许 AI 辅助概念生成与视觉延展，提交主视觉海报与包装图。", "track": "平面/视觉", "ai_mode": "允许 AI 辅助", "workload": "轻度", "region": "全球可领", "voting": true, "is_new": false, "status": "active", "deadline": "2026-12-22", "days_left": 16, "url": "https://zcool.com.cn", "prizes": ["15,000元 × 1", "5,000元 × 3", "Wacom 数位板 × 5"]}, {"id": "c5", "name": "可灵 AI 视觉创意海报闪电赛", "org": "可灵 AI 社区", "summary": "围绕“未来城市日常”生成单张高概念海报，几小时出活。", "track": "平面/视觉", "ai_mode": "纯 AI 原生", "workload": "轻度", "region": "全球可领", "voting": false, "is_new": true, "status": "active", "deadline": "2026-12-10", "days_left": 4, "url": "https://klingai.com", "prizes": ["8,000元 × 1", "3,000元 × 3", "会员年卡 × 20"]}, {"id": "c6", "name": "开源社区 AI 吉祥物角色设计征集", "org": "GitHub OpenSource", "summary": "设计二次元/机能风吉祥物三视图与表情包，欢迎 AI 辅助细化。", "track": "平面/视觉", "ai_mode": "允许 AI 辅助", "workload": "中度", "region": "全球可领", "voting": true, "is_new": false, "status": "active", "deadline": "2027-01-05", "days_left": 30, "url": "https://github.com", "prizes": ["$3,000 × 1", "$1,000 × 2", "机械键盘 × 5"]}];
+const KEY = 'cy_50_ref';
+const getMy = () => { try { return JSON.parse(localStorage.getItem(KEY)||'{}'); } catch { return {}; } };
+const toggle = (id) => { const m=getMy(); m[id]?delete m[id]:m[id]=1; localStorage.setItem(KEY,JSON.stringify(m)); if(window.render) render(); };
+
+window.render=()=>{const m=getMy();app.innerHTML=DATA.map(c=>`<div class="box">
+  <b>${c.is_new?'[NEW] ':''}${c.name}</b><div style="color:#404040;margin-top:3px">${c.org} · ${c.workload}</div>
+  <div class="inset">${c.prizes.join('<br>')}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><span>DDL:${c.deadline}</span>
+  <span><button class="btn" onclick="toggle('${c.id}')">${m[c.id]?'已参加':'参加'}</button> <a class="btn" href="${c.url}" target="_blank">打开</a></span></div>
+</div>`).join('');};render();
+</script>
+</body>
+</html>

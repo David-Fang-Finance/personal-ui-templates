@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>50 无间隙1px建筑网格拼贴骨架 — 独立 UI 骨架</title>
+<style>
+*{box-sizing:border-box;}
+:root{
+  --bg:#F4F5F7;--surf:#FFFFFF;--surf2:#EBEDF0;--fg:#111827;--muted:#6B7280;
+  --acc:#2563EB;--acc-fg:#FFFFFF;--bd:#D1D5DB;--bd2:#111827;--r:10px;--sh:0 4px 16px rgba(0,0,0,.06);
+  --font:-apple-system,BlinkMacSystemFont,'PingFang SC','Segoe UI',sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13.5px;line-height:1.5;min-height:100vh;}
+h1,h2,h3,h4,p{margin:0;}
+.muted{color:var(--muted);}.mono{font-family:var(--mono);}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.col{display:flex;flex-direction:column;gap:12px;}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:16px;box-shadow:var(--sh);}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--surf2);color:var(--fg);border:1px solid var(--bd);}
+.badge.acc{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+.badge.ok{background:#DCFCE7;color:#166534;border-color:#86EFAC;}
+.badge.warn{background:#FEF3C7;color:#92400E;border-color:#FCD34D;}
+.badge.err{background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--surf);color:var(--fg);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}
+.btn:hover{filter:brightness(.96);}
+.btn-pri{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+.btn-dark{background:#111827;color:#fff;border-color:#111827;}
+.btn-sm{padding:4px 10px;font-size:11.5px;}
+.c-in{width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--surf2);color:var(--fg);font-family:inherit;font-size:12.5px;outline:none;}
+.c-in:focus{border-color:var(--acc);background:var(--surf);}
+.c-sel{position:relative;width:100%;min-width:120px;}
+.c-sel-b{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--surf2);color:var(--fg);cursor:pointer;font-size:12.5px;font-family:inherit;}
+.c-sel-m{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:90;background:var(--surf);border:1px solid var(--bd);border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,.15);display:none;overflow:hidden;}
+.c-sel.open .c-sel-m{display:block;}
+.c-sel-o{padding:7px 11px;font-size:12.5px;cursor:pointer;}
+.c-sel-o:hover,.c-sel-o.active{background:var(--acc);color:#fff;}
+.c-sw{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;font-size:12.5px;}
+.c-sw-t{width:36px;height:20px;border-radius:999px;background:#CBD5E1;position:relative;transition:background .15s;}
+.c-sw-k{width:14px;height:14px;border-radius:999px;background:#fff;position:absolute;top:3px;left:3px;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.c-sw.on .c-sw-t{background:var(--acc);}.c-sw.on .c-sw-k{left:19px;}
+.c-ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-size:12.5px;}
+.c-ck-b{width:16px;height:16px;border-radius:4px;border:1.5px solid #9CA3AF;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;}
+.c-ck.on .c-ck-b{background:var(--acc);border-color:var(--acc);color:#fff;}
+.c-sl{display:flex;align-items:center;gap:8px;width:100%;}
+.c-sl-t{flex:1;height:7px;border-radius:999px;background:#E5E7EB;cursor:pointer;overflow:hidden;}
+.c-sl-f{height:100%;background:var(--acc);pointer-events:none;}
+.c-sl-v{font-family:var(--mono);font-size:11.5px;min-width:34px;text-align:right;}
+.prog{height:7px;border-radius:999px;background:#E5E7EB;overflow:hidden;}.prog>i{display:block;height:100%;background:var(--acc);}
+.m-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:300;padding:20px;}
+.m-bg.show{display:flex;}
+.m-box{max-width:420px;width:100%;}
+.toast{position:fixed;right:20px;bottom:20px;z-index:320;background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:700;display:none;box-shadow:0 10px 25px rgba(0,0,0,.25);}
+.toast.show{display:block;}
+
+:root{--acc:#111827;}
+.kb{padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;min-height:100vh;align-items:start;}@media(max-width:860px){.kb{grid-template-columns:1fr;}}.ln{background:var(--surf2);padding:14px;border-radius:12px;display:flex;flex-direction:column;gap:12px;}</style>
+</head>
+<body>
+<div class="kb"><div class="ln"><b>50 · 列 A (无间隙1px建筑网格拼贴骨架)</b><div class="card"><div class="c-ck on"><div class="c-ck-b">✓</div><span>任务项 01</span></div></div><div class="card"><div class="c-sel"><button type="button" class="c-sel-b"><span class="c-sel-l">优先级 P0</span><span>▾</span></button><div class="c-sel-m"><div class="c-sel-o active">优先级 P0</div><div class="c-sel-o">优先级 P1</div></div></div></div></div><div class="ln"><b>列 B · 进行中</b><div class="card"><div class="c-sl"><div class="c-sl-t"><div class="c-sl-f" style="width:55%"></div></div><span class="c-sl-v">55%</span></div></div><div class="card"><div class="c-sw on"><div class="c-sw-t"><div class="c-sw-k"></div></div><span>自动流转</span></div></div></div><div class="ln"><b>列 C · 已完成</b><div class="card"><button class="btn btn-pri" style="width:100%" onclick="mBg.classList.add('show')">归档本列</button></div></div></div>
+
+<div class="m-bg" id="mBg" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="card m-box col">
+    <div class="between"><h3>全局交互弹窗</h3><button class="btn btn-sm" onclick="mBg.classList.remove('show')">✕</button></div>
+    <p class="muted">当前骨架内置零原生交互组件，点击确认触发全局 Toast 反馈。</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn btn-sm" onclick="mBg.classList.remove('show')">取消</button><button class="btn btn-sm btn-pri" onclick="mBg.classList.remove('show');toast('操作已执行')">确认</button></div>
+  </div>
+</div>
+<div class="toast" id="toastEl"></div>
+<script>
+let _t;
+function toast(m){const e=document.getElementById('toastEl');e.textContent=m;e.classList.add('show');clearTimeout(_t);_t=setTimeout(()=>e.classList.remove('show'),2000);}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('.c-sel-b');
+  if(sb){const w=sb.closest('.c-sel');const o=w.classList.contains('open');document.querySelectorAll('.c-sel.open').forEach(x=>x.classList.remove('open'));if(!o)w.classList.add('open');return;}
+  const so=e.target.closest('.c-sel-o');
+  if(so){const w=so.closest('.c-sel');w.querySelector('.c-sel-l').textContent=so.textContent;w.querySelectorAll('.c-sel-o').forEach(x=>x.classList.remove('active'));so.classList.add('active');w.classList.remove('open');toast('已选择: '+so.textContent);return;}
+  if(!e.target.closest('.c-sel'))document.querySelectorAll('.c-sel.open').forEach(x=>x.classList.remove('open'));
+  const sw=e.target.closest('.c-sw');if(sw){sw.classList.toggle('on');return;}
+  const ck=e.target.closest('.c-ck');if(ck){ck.classList.toggle('on');ck.querySelector('.c-ck-b').textContent=ck.classList.contains('on')?'✓':'';return;}
+  const sl=e.target.closest('.c-sl-t');if(sl){const r=sl.getBoundingClientRect();const p=Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100)));sl.querySelector('.c-sl-f').style.width=p+'%';sl.parentElement.querySelector('.c-sl-v').textContent=p+'%';}
+});
+</script>
+
+</body>
+</html>

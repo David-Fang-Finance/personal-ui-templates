@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>01 · 暗黑SaaS营收与账单后台 (Obsidian Analytics)</title>
+<style>
+  *{box-sizing:border-box;}
+  :root{
+    --bg:#090A0F;--surf:#11131B;--surf2:#171A26;--fg:#F3F4F6;--muted:#8B92A5;
+    --acc:#6366F1;--acc2:#10B981;--warn:#F59E0B;--err:#EF4444;
+    --bd:rgba(255,255,255,.09);--r:12px;--font:-apple-system,Inter,'PingFang SC',sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  body{margin:0;background:radial-gradient(ellipse 80% 35% at 50% 0%,rgba(99,102,241,.18),transparent 65%),var(--bg);color:var(--fg);font-family:var(--font);font-size:13.5px;min-height:100vh;}
+  .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh;}
+  @media(max-width:920px){.app{grid-template-columns:1fr;}}
+  /* Sidebar */
+  .side{background:#0D0F16;border-right:1px solid var(--bd);padding:18px 14px;display:flex;flex-direction:column;gap:18px;}
+  .ws-btn{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:10px;background:var(--surf2);border:1px solid var(--bd);color:var(--fg);cursor:pointer;font-weight:700;font-size:13px;}
+  .nav-grp{display:flex;flex-direction:column;gap:3px;}
+  .nav-lbl{font-size:11px;color:var(--muted);padding:0 10px 6px;letter-spacing:.06em;text-transform:uppercase;}
+  .nav-i{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer;font-weight:500;transition:background .15s,color .15s;}
+  .nav-i:hover{background:rgba(255,255,255,.04);color:var(--fg);}
+  .nav-i.active{background:rgba(99,102,241,.18);color:#fff;font-weight:700;}
+  .pill{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--fg);}
+  .plan-box{margin-top:auto;padding:14px;border-radius:12px;background:linear-gradient(145deg,#171B2E,#11131B);border:1px solid rgba(99,102,241,.3);}
+  .prog{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0;}
+  .prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#A78BFA);}
+  /* Main */
+  .main{display:flex;flex-direction:column;min-width:0;}
+  .topbar{height:58px;padding:0 24px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:14px;background:rgba(9,10,15,.75);backdrop-filter:blur(12px);position:sticky;top:0;z-index:30;}
+  .search-box{position:relative;width:300px;max-width:100%;}
+  .search-box input{width:100%;padding:8px 12px 8px 32px;border-radius:8px;border:1px solid var(--bd);background:var(--surf);color:var(--fg);font-size:12.5px;outline:none;}
+  .search-box input:focus{border-color:var(--acc);}
+  .search-box span{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--surf2);color:var(--fg);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .btn:hover{border-color:rgba(255,255,255,.22);}
+  .btn-pri{background:linear-gradient(180deg,#6366F1,#4F46E5);border-color:rgba(255,255,255,.15);color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.35);}
+  .content{padding:24px;display:flex;flex-direction:column;gap:20px;max-width:1360px;width:100%;margin:0 auto;}
+  /* KPI Row */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  @media(max-width:1024px){.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.kpi-grid{grid-template-columns:1fr;}}
+  .card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:18px;}
+  .kpi-num{font-family:var(--mono);font-size:26px;font-weight:800;margin:6px 0 4px;font-variant-numeric:tabular-nums;}
+  .delta{font-size:11.5px;font-family:var(--mono);padding:2px 7px;border-radius:999px;font-weight:700;}
+  .delta.up{background:rgba(16,185,129,.15);color:#34D399;}
+  .delta.dn{background:rgba(239,68,68,.15);color:#F87171;}
+  /* Chart & Breakdown */
+  .mid-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;}
+  @media(max-width:1024px){.mid-grid{grid-template-columns:1fr;}}
+  .seg{display:inline-flex;background:var(--surf2);border:1px solid var(--bd);border-radius:8px;padding:3px;gap:2px;}
+  .seg button{border:none;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
+  .seg button.active{background:var(--acc);color:#fff;}
+  .ch-row{display:flex;flex-direction:column;gap:14px;margin-top:14px;}
+  .ch-bar-h{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;}
+  /* Custom Zero-Native Select / Switch / Slider */
+  .c-sel{position:relative;min-width:140px;}
+  .c-sel-b{width:100%;display:flex;justify-content:space-between;align-items:center;padding:7px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--surf2);color:var(--fg);font-size:12.5px;cursor:pointer;font-family:inherit;}
+  .c-sel-m{position:absolute;top:calc(100% + 5px);left:0;right:0;background:#171A26;border:1px solid rgba(255,255,255,.15);border-radius:8px;box-shadow:0 16px 32px rgba(0,0,0,.5);display:none;z-index:60;overflow:hidden;}
+  .c-sel.open .c-sel-m{display:block;}
+  .c-sel-o{padding:8px 11px;font-size:12.5px;cursor:pointer;}
+  .c-sel-o:hover,.c-sel-o.active{background:var(--acc);color:#fff;}
+  .c-sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:12.5px;}
+  .c-sw-t{width:36px;height:20px;border-radius:999px;background:#262B3D;position:relative;transition:background .15s;}
+  .c-sw-k{width:14px;height:14px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:left .15s;}
+  .c-sw.on .c-sw-t{background:var(--acc);}.c-sw.on .c-sw-k{left:19px;}
+  /* Table */
+  .tbl-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--bd);}
+  th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700;}
+  tr:hover td{background:rgba(255,255,255,.02);}
+  .st-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;}
+  .st-tag i{width:6px;height:6px;border-radius:50%;display:inline-block;}
+  .st-ok{background:rgba(16,185,129,.12);color:#34D399;}.st-ok i{background:#34D399;}
+  .st-pd{background:rgba(245,158,11,.12);color:#FBBF24;}.st-pd i{background:#FBBF24;}
+  .st-er{background:rgba(239,68,68,.12);color:#F87171;}.st-er i{background:#F87171;}
+  /* Drawer & Modal & Toast */
+  .dr-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;justify-content:flex-end;z-index:200;}
+  .dr-bg.show{display:flex;}
+  .dr{width:390px;max-width:92vw;background:#11131B;border-left:1px solid var(--bd);padding:22px;display:flex;flex-direction:column;gap:16px;overflow:auto;}
+  .m-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:220;padding:20px;}
+  .m-bg.show{display:flex;}
+  .m-box{width:440px;max-width:100%;background:#11131B;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:22px;}
+  .toast{position:fixed;right:22px;bottom:22px;background:var(--acc);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;font-size:12.5px;display:none;z-index:260;box-shadow:0 10px 25px rgba(0,0,0,.4);}
+  .toast.show{display:block;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="ws-btn" onclick="toast('切换工作区：Nebula Cloud')"><span>◆ Nebula Billing</span><span style="color:var(--muted)">⌄</span></div>
+    <div class="nav-grp">
+      <div class="nav-lbl">核心业务</div>
+      <div class="nav-i active"><span>营收总览</span><span class="pill">Live</span></div>
+      <div class="nav-i" onclick="toast('进入订阅客户')"><span>订阅客户</span><span class="pill">2,841</span></div>
+      <div class="nav-i" onclick="toast('进入发票与结算')"><span>发票与结算</span><span class="pill">14</span></div>
+      <div class="nav-i" onclick="toast('进入退款与风控')"><span>风控拒付</span></div>
+    </div>
+    <div class="nav-grp">
+      <div class="nav-lbl">开发与集成</div>
+      <div class="nav-i" onclick="toast('查看 Webhooks')"><span>Webhooks</span><span class="pill">99.9%</span></div>
+      <div class="nav-i" onclick="toast('查看 API 密钥')"><span>API 密钥</span></div>
+      <div class="nav-i" onclick="openDrawer('INV-2026-8841')"><span>账单抽屉预览</span></div>
+    </div>
+    <div class="plan-box">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>API 调用额度</span><span class="mono">78%</span></div>
+      <div class="prog"><i style="width:78%"></i></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px">本月已用 7.8M / 10M 次</div>
+      <button class="btn btn-pri" style="width:100%;justify-content:center" onclick="mBg.classList.add('show')">升级企业套餐</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search-box"><span>⌕</span><input id="invSearch" placeholder="搜索客户名、发票编号或金额..." oninput="filterInv()" /></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="c-sel" id="rangeSel">
+          <button type="button" class="c-sel-b"><span class="c-sel-l">最近 30 天</span><span>▾</span></button>
+          <div class="c-sel-m"><div class="c-sel-o active">最近 30 天</div><div class="c-sel-o">本季度 Q4</div><div class="c-sel-o">2026 全年</div></div>
+        </div>
+        <button class="btn" onclick="toast('已导出 CSV 对账单')">↓ 导出报表</button>
+        <button class="btn btn-pri" onclick="mBg.classList.add('show')">+ 创建账单</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-family:var(--mono)">REVENUE INTELLIGENCE · UTC+8</div>
+          <h1 style="margin:4px 0 0;font-size:22px">营收与订阅结算控制台</h1>
+        </div>
+        <div class="c-sw on" onclick="this.classList.toggle('on');toast('已切换自动税务核算')"><div class="c-sw-t"><div class="c-sw-k"></div></div><span>自动税务核算</span></div>
+      </div>
+
+      <section class="kpi-grid">
+        <div class="card"><div style="color:var(--muted);font-size:12px">月度经常性收入 (MRR)</div><div class="kpi-num">$148,920</div><span class="delta up">▲ +18.4% 环比</span></div>
+        <div class="card"><div style="color:var(--muted);font-size:12px">净收入留存率 (NDR)</div><div class="kpi-num">124.6%</div><span class="delta up">▲ +3.2%</span></div>
+        <div class="card"><div style="color:var(--muted);font-size:12px">活跃付费企业</div><div class="kpi-num">1,208</div><span class="delta up">▲ +64 新增</span></div>
+        <div class="card"><div style="color:var(--muted);font-size:12px">付款失败率</div><div class="kpi-num">0.84%</div><span class="delta dn">▼ +0.12% 需重试</span></div>
+      </section>
+
+      <section class="mid-grid">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div><b>营收增长曲线</b><div style="font-size:12px;color:var(--muted)">含新购、增购与续费净额</div></div>
+            <div class="seg" id="chartSeg">
+              <button class="active" onclick="switchChart(this,'mrr')">MRR</button>
+              <button onclick="switchChart(this,'arr')">ARR</button>
+              <button onclick="switchChart(this,'churn')">流失</button>
+            </div>
+          </div>
+          <svg id="revChart" viewBox="0 0 600 190" style="width:100%;height:190px;display:block">
+            <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366F1" stop-opacity=".45"/><stop offset="100%" stop-color="#6366F1" stop-opacity="0"/></linearGradient></defs>
+            <line x1="0" y1="45" x2="600" y2="45" stroke="rgba(255,255,255,.06)"/><line x1="0" y1="95" x2="600" y2="95" stroke="rgba(255,255,255,.06)"/><line x1="0" y1="145" x2="600" y2="145" stroke="rgba(255,255,255,.06)"/>
+            <path id="areaPath" d="M0,155 C70,145 110,120 180,115 C250,110 300,75 380,68 C460,60 520,38 600,22 L600,185 L0,185 Z" fill="url(#g1)"/>
+            <path id="linePath" d="M0,155 C70,145 110,120 180,115 C250,110 300,75 380,68 C460,60 520,38 600,22" fill="none" stroke="#818CF8" stroke-width="2.5"/>
+          </svg>
+        </div>
+
+        <div class="card">
+          <b>收入渠道构成</b>
+          <div style="font-size:12px;color:var(--muted)">按计费方案与大区拆分</div>
+          <div class="ch-row">
+            <div><div class="ch-bar-h"><span>企业年付定制 (Enterprise)</span><b class="mono">$82,400 · 55%</b></div><div class="prog"><i style="width:55%"></i></div></div>
+            <div><div class="ch-bar-h"><span>专业团队版 (Pro Team)</span><b class="mono">$46,200 · 31%</b></div><div class="prog"><i style="width:31%;background:#10B981"></i></div></div>
+            <div><div class="ch-bar-h"><span>按量计费 API (Usage)</span><b class="mono">$20,320 · 14%</b></div><div class="prog"><i style="width:14%;background:#F59E0B"></i></div></div>
+          </div>
+          <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;color:var(--muted)">下一次自动打款：12月15日</span>
+            <button class="btn" style="padding:5px 10px;font-size:12px" onclick="toast('已刷新实时汇率')">刷新</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <b>近期结算发票流水</b>
+          <div style="display:flex;gap:8px">
+            <div class="c-sel" id="stFilter">
+              <button type="button" class="c-sel-b"><span class="c-sel-l">全部状态</span><span>▾</span></button>
+              <div class="c-sel-m"><div class="c-sel-o active" data-st="all">全部状态</div><div class="c-sel-o" data-st="paid">已结清</div><div class="c-sel-o" data-st="pending">待付款</div><div class="c-sel-o" data-st="failed">扣款失败</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>发票号</th><th>客户企业</th><th>套餐方案</th><th>金额</th><th>状态</th><th>日期</th><th>操作</th></tr></thead>
+            <tbody id="invBody">
+              <tr data-st="paid"><td class="mono">INV-2026-8841</td><td><b>Vercel Labs Inc.</b></td><td>Enterprise 年付</td><td class="mono">$12,400.00</td><td><span class="st-tag st-ok"><i></i>已结清</span></td><td class="mono" style="color:var(--muted)">2026-12-06</td><td><button class="btn" style="padding:4px 9px;font-size:11.5px" onclick="openDrawer('INV-2026-8841')">详情</button></td></tr>
+              <tr data-st="pending"><td class="mono">INV-2026-8840</td><td><b>Linear Studio GmbH</b></td><td>Pro Team × 45</td><td class="mono">$4,280.00</td><td><span class="st-tag st-pd"><i></i>待付款</span></td><td class="mono" style="color:var(--muted)">2026-12-05</td><td><button class="btn" style="padding:4px 9px;font-size:11.5px" onclick="openDrawer('INV-2026-8840')">详情</button></td></tr>
+              <tr data-st="paid"><td class="mono">INV-2026-8839</td><td><b>Sakura AI Tokyo</b></td><td>API Usage 按量</td><td class="mono">$6,910.50</td><td><span class="st-tag st-ok"><i></i>已结清</span></td><td class="mono" style="color:var(--muted)">2026-12-04</td><td><button class="btn" style="padding:4px 9px;font-size:11.5px" onclick="openDrawer('INV-2026-8839')">详情</button></td></tr>
+              <tr data-st="failed"><td class="mono">INV-2026-8838</td><td><b>Nordic Grid AB</b></td><td>Pro Team × 18</td><td class="mono">$1,620.00</td><td><span class="st-tag st-er"><i></i>扣款失败</span></td><td class="mono" style="color:var(--muted)">2026-12-03</td><td><button class="btn btn-pri" style="padding:4px 9px;font-size:11.5px" onclick="toast('已触发自动重试扣款')">重试</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Slide-Over Invoice Drawer -->
+<div class="dr-bg" id="drBg" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="dr">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--bd)">
+      <div><div style="font-size:11px;color:var(--muted)" class="mono">INVOICE INSPECTOR</div><b id="drTitle">INV-2026-8841</b></div>
+      <button class="btn" style="padding:4px 9px" onclick="drBg.classList.remove('show')">✕</button>
+    </div>
+    <div class="card" style="background:var(--surf2)">
+      <div style="font-size:12px;color:var(--muted)">应收总额</div>
+      <div class="mono" style="font-size:28px;font-weight:800;margin:4px 0">$12,400.00</div>
+      <span class="st-tag st-ok"><i></i>已通过 Stripe 自动入账</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">计费周期</span><span>2026/12/01 - 2027/11/30</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">支付方式</span><span class="mono">Visa •••• 4242</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">税率 (VAT)</span><span class="mono">0% (Exempt)</span></div>
+    </div>
+    <div style="margin-top:auto;display:flex;gap:10px">
+      <button class="btn" style="flex:1;justify-content:center" onclick="toast('已下载 PDF 发票')">下载 PDF</button>
+      <button class="btn btn-pri" style="flex:1;justify-content:center" onclick="drBg.classList.remove('show');toast('已重发邮件给客户')">重发账单</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Invoice Modal -->
+<div class="m-bg" id="mBg" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="m-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b>创建新账单</b><button class="btn" style="padding:4px 8px" onclick="mBg.classList.remove('show')">✕</button></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><div style="font-size:12px;color:var(--muted);margin-bottom:5px">客户名称</div><input style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--surf2);color:#fff" placeholder="例如：Acme Corp." /></div>
+      <div><div style="font-size:12px;color:var(--muted);margin-bottom:5px">金额 (USD)</div><input style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--surf2);color:#fff" value="2400.00" /></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px">
+        <button class="btn" onclick="mBg.classList.remove('show')">取消</button>
+        <button class="btn btn-pri" onclick="mBg.classList.remove('show');toast('新账单已生成并发送')">生成账单</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toastEl"></div>
+<script>
+let _tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>toastEl.classList.remove('show'),2000);}
+function openDrawer(id){drTitle.textContent=id;drBg.classList.add('show');}
+function switchChart(btn, mode){
+  chartSeg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  const d={mrr:"M0,155 C70,145 110,120 180,115 C250,110 300,75 380,68 C460,60 520,38 600,22",arr:"M0,165 C90,150 160,130 240,105 C330,78 420,52 600,15",churn:"M0,80 C100,95 200,70 300,110 C420,135 500,140 600,155"};
+  linePath.setAttribute('d', d[mode]); areaPath.setAttribute('d', d[mode]+' L600,185 L0,185 Z');
+}
+let curSt='all';
+function filterInv(){
+  const q=invSearch.value.trim().toLowerCase();
+  invBody.querySelectorAll('tr').forEach(tr=>{
+    const m1 = curSt==='all' || tr.dataset.st===curSt;
+    const m2 = !q || tr.textContent.toLowerCase().includes(q);
+    tr.style.display = (m1&&m2)?'':'none';
+  });
+}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('.c-sel-b');
+  if(sb){const w=sb.closest('.c-sel');const o=w.classList.contains('open');document.querySelectorAll('.c-sel.open').forEach(x=>x.classList.remove('open'));if(!o)w.classList.add('open');return;}
+  const so=e.target.closest('.c-sel-o');
+  if(so){const w=so.closest('.c-sel');w.querySelector('.c-sel-l').textContent=so.textContent;w.querySelectorAll('.c-sel-o').forEach(x=>x.classList.remove('active'));so.classList.add('active');w.classList.remove('open');if(so.dataset.st){curSt=so.dataset.st;filterInv();}else{toast('切换周期: '+so.textContent);}return;}
+  if(!e.target.closest('.c-sel'))document.querySelectorAll('.c-sel.open').forEach(x=>x.classList.remove('open'));
+});
+</script>
+</body>
+</html>

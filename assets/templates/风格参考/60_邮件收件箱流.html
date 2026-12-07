@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>60 Gmail / Superhuman 收件箱 — UI风格参考</title>
+<style>*{box-sizing:border-box;}
+body{margin:0;background:#F6F8FC;color:#202124;font-family:-apple-system,"PingFang SC",sans-serif;padding:24px;}
+.box{max-width:1060px;margin:0 auto;background:#FFF;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05);}
+.row{display:grid;grid-template-columns:34px 180px 1fr 180px 90px;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid #F1F3F4;font-size:13.5px;cursor:pointer;}
+.row:hover{box-shadow:inset 1px 0 0 #DADCE0,0 1px 3px rgba(0,0,0,.08);}
+.row.unread{background:#FFF;font-weight:700;}
+.row.read{background:#F2F6FC;}
+@media(max-width:760px){.row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <div style="padding:14px 18px;border-bottom:1px solid #E8EAED;font-weight:700">📥 60 收件箱 · 主赛事流 (点击星标加入参赛)</div>
+  <div id="app"></div>
+</div>
+
+<script>const DATA = [{"id": "c1", "name": "AI+∞ 开发者创作大赛 · 自动试玩与测试 Agent 赛道", "org": "魔搭 ModelScope × 盛趣游戏", "summary": "构建自主探索游戏场景、发现 Bug 并生成报告的红队测试 Agent。", "track": "开发/Agent", "ai_mode": "纯 AI 原生", "workload": "重度", "region": "全球可领", "voting": false, "is_new": true, "status": "active", "deadline": "2026-12-28", "days_left": 22, "url": "https://modelscope.cn", "prizes": ["50,000元 × 1", "20,000元 × 2", "5,000元 × 5"]}, {"id": "c2", "name": "即梦 AI 60秒微短剧奇想创作赛", "org": "即梦 AI 官方", "summary": "使用 AI 视频工具创作 60 秒内完整剧情短片，鼓励超现实脑洞。", "track": "AI视频/短剧", "ai_mode": "纯 AI 原生", "workload": "中度", "region": "全球可领", "voting": false, "is_new": true, "status": "active", "deadline": "2026-12-18", "days_left": 12, "url": "https://jimeng.jianying.com", "prizes": ["30,000元 × 1", "10,000元 × 3", "2,000元 × 15"]}, {"id": "c3", "name": "Global AI Hackathon: Autonomous Workflows", "org": "Lablab.ai × Anthropic", "summary": "48小时在线黑客松，打造自动化办公或个人效率工作流原型。", "track": "开发/Agent", "ai_mode": "纯 AI 原生", "workload": "中度", "region": "地区受限", "voting": false, "is_new": false, "status": "active", "deadline": "2026-12-12", "days_left": 6, "url": "https://lablab.ai", "prizes": ["$10,000 × 1", "$5,000 × 2", "$2,000 API × 5"]}, {"id": "c4", "name": "2026 新锐品牌视觉与包装设计奖", "org": "站酷 × 联合品牌方", "summary": "允许 AI 辅助概念生成与视觉延展，提交主视觉海报与包装图。", "track": "平面/视觉", "ai_mode": "允许 AI 辅助", "workload": "轻度", "region": "全球可领", "voting": true, "is_new": false, "status": "active", "deadline": "2026-12-22", "days_left": 16, "url": "https://zcool.com.cn", "prizes": ["15,000元 × 1", "5,000元 × 3", "Wacom 数位板 × 5"]}, {"id": "c5", "name": "可灵 AI 视觉创意海报闪电赛", "org": "可灵 AI 社区", "summary": "围绕“未来城市日常”生成单张高概念海报，几小时出活。", "track": "平面/视觉", "ai_mode": "纯 AI 原生", "workload": "轻度", "region": "全球可领", "voting": false, "is_new": true, "status": "active", "deadline": "2026-12-10", "days_left": 4, "url": "https://klingai.com", "prizes": ["8,000元 × 1", "3,000元 × 3", "会员年卡 × 20"]}, {"id": "c6", "name": "开源社区 AI 吉祥物角色设计征集", "org": "GitHub OpenSource", "summary": "设计二次元/机能风吉祥物三视图与表情包，欢迎 AI 辅助细化。", "track": "平面/视觉", "ai_mode": "允许 AI 辅助", "workload": "中度", "region": "全球可领", "voting": true, "is_new": false, "status": "active", "deadline": "2027-01-05", "days_left": 30, "url": "https://github.com", "prizes": ["$3,000 × 1", "$1,000 × 2", "机械键盘 × 5"]}];
+const KEY = 'cy_50_ref';
+const getMy = () => { try { return JSON.parse(localStorage.getItem(KEY)||'{}'); } catch { return {}; } };
+const toggle = (id) => { const m=getMy(); m[id]?delete m[id]:m[id]=1; localStorage.setItem(KEY,JSON.stringify(m)); if(window.render) render(); };
+
+window.render=()=>{const m=getMy();app.innerHTML=DATA.map(c=>`<div class="row ${c.is_new?'unread':'read'}" onclick="toggle('${c.id}')">
+  <span style="font-size:16px">${m[c.id]?'⭐':'☆'}</span>
+  <span>${c.org.slice(0,12)}</span>
+  <span>${c.name} <span style="font-weight:400;color:#5F6368">— ${c.summary.slice(0,26)}...</span></span>
+  <span style="color:#1A73E8;font-weight:600">${c.prizes[0]}</span>
+  <span style="font-size:12px;color:#5F6368;text-align:right">${c.deadline.slice(5)}</span>
+</div>`).join('');};render();
+</script>
+</body>
+</html>

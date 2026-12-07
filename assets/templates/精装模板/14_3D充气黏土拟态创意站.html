@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>14 3D充气黏土拟态创意站 — 精装全元素UI模板</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13.5px;line-height:1.5;min-height:100vh;}
+h1,h2,h3,h4,p{margin:0;}
+.ui-muted{color:var(--muted);}
+.ui-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+.ui-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.ui-flex-between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.ui-flex-end{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;}
+.ui-col{display:flex;flex-direction:column;gap:12px;}
+.ui-g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.ui-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.ui-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+@media(max-width:960px){.ui-g3,.ui-g4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.ui-g2,.ui-g3,.ui-g4{grid-template-columns:1fr;}}
+
+.ui-card{background:var(--surf);border:var(--bw,1px) solid var(--bd);border-radius:var(--r,10px);box-shadow:var(--sh,none);padding:16px;}
+.ui-sub{background:var(--surf2);border:var(--bw,1px) solid var(--bd);border-radius:var(--r,10px);padding:12px;}
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:var(--r-sm,8px);border:var(--bw,1px) solid var(--bd);background:var(--surf);color:var(--fg);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .1s,opacity .15s;}
+.ui-btn:hover{opacity:.88;}.ui-btn:active{transform:translateY(1px);}
+.ui-btn-pri{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+.ui-btn-sub{background:var(--surf2);color:var(--fg);}
+.ui-btn-err{background:rgba(220,38,38,.12);color:#DC2626;border-color:#DC2626;}
+.ui-btn-sm{padding:4px 10px;font-size:11.5px;}
+.ui-btn:disabled{opacity:.4;cursor:not-allowed;}
+.ui-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-pill,999px);font-size:11px;font-weight:700;background:var(--surf2);color:var(--fg);border:1px solid var(--bd);}
+.ui-badge.acc{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+.ui-badge.ok{color:#15803D;border-color:#15803D;background:rgba(21,128,61,.12);}
+.ui-badge.warn{color:#B45309;border-color:#B45309;background:rgba(180,83,9,.12);}
+.ui-badge.err{color:#DC2626;border-color:#DC2626;background:rgba(220,38,38,.12);}
+
+/* Zero-Native Form Controls */
+.ui-input,.ui-ta{width:100%;padding:8px 11px;border-radius:var(--r-sm,8px);border:var(--bw,1px) solid var(--bd);background:var(--surf2);color:var(--fg);font-family:inherit;font-size:12.5px;outline:none;}
+.ui-input:focus,.ui-ta:focus{border-color:var(--acc);}
+.ui-sel{position:relative;width:100%;min-width:130px;}
+.ui-sel-b{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:var(--r-sm,8px);border:var(--bw,1px) solid var(--bd);background:var(--surf2);color:var(--fg);cursor:pointer;font-size:12.5px;font-family:inherit;}
+.ui-sel-m{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:95;background:var(--surf);border:var(--bw,1px) solid var(--bd);border-radius:var(--r-sm,8px);box-shadow:0 12px 28px rgba(0,0,0,.22);display:none;overflow:hidden;}
+.ui-sel.open .ui-sel-m{display:block;}
+.ui-sel-o{padding:7px 11px;font-size:12.5px;cursor:pointer;}
+.ui-sel-o:hover,.ui-sel-o.active{background:var(--acc);color:var(--acc-fg);}
+.ui-sw{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;font-size:12.5px;}
+.ui-sw-tr{width:36px;height:20px;border-radius:var(--r-pill,999px);border:1px solid var(--bd);background:var(--surf2);position:relative;transition:background .15s;}
+.ui-sw-th{width:14px;height:14px;border-radius:var(--r-pill,999px);background:var(--fg);position:absolute;top:2px;left:2px;transition:left .15s;}
+.ui-sw.on .ui-sw-tr{background:var(--acc);border-color:var(--acc);}.ui-sw.on .ui-sw-th{left:18px;background:var(--acc-fg);}
+.ui-ck,.ui-rd{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-size:12.5px;}
+.ui-ck-b{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--bd);background:var(--surf2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;}
+.ui-ck.on .ui-ck-b{background:var(--acc);border-color:var(--acc);color:var(--acc-fg);}
+.ui-rd-d{width:16px;height:16px;border-radius:999px;border:1.5px solid var(--bd);background:var(--surf2);display:inline-flex;align-items:center;justify-content:center;}
+.ui-rd.on .ui-rd-d{border-color:var(--acc);}.ui-rd.on .ui-rd-d::after{content:"";width:8px;height:8px;border-radius:999px;background:var(--acc);}
+.ui-sl{display:flex;align-items:center;gap:8px;width:100%;}
+.ui-sl-tr{flex:1;height:7px;border-radius:999px;background:var(--surf2);border:1px solid var(--bd);cursor:pointer;overflow:hidden;}
+.ui-sl-fl{height:100%;background:var(--acc);pointer-events:none;}
+.ui-sl-v{font-family:ui-monospace,monospace;font-size:11.5px;min-width:34px;text-align:right;}
+
+/* Tabs, Accordion, Pagination, Table, Progress, Timeline, Alert */
+.ui-tab-h{display:flex;gap:4px;border-bottom:var(--bw,1px) solid var(--bd);margin-bottom:10px;flex-wrap:wrap;}
+.ui-tab-b{padding:6px 12px;border:none;background:transparent;color:var(--muted);font-weight:700;font-size:12.5px;cursor:pointer;border-bottom:2px solid transparent;}
+.ui-tab-b.active{color:var(--acc);border-bottom-color:var(--acc);}
+.ui-tab-p{display:none;font-size:12.5px;color:var(--muted);}.ui-tab-p.active{display:block;}
+.ui-acc-i{border:var(--bw,1px) solid var(--bd);border-radius:var(--r-sm,8px);margin-bottom:6px;overflow:hidden;background:var(--surf);}
+.ui-acc-h{width:100%;text-align:left;padding:9px 12px;background:transparent;border:none;color:var(--fg);font-weight:700;font-size:12.5px;cursor:pointer;display:flex;justify-content:space-between;}
+.ui-acc-b{display:none;padding:0 12px 10px;font-size:12px;color:var(--muted);border-top:1px solid var(--bd);padding-top:8px;}
+.ui-acc-i.open .ui-acc-b{display:block;}
+.ui-pg{display:flex;gap:5px;flex-wrap:wrap;}
+.ui-pg-b{min-width:28px;height:28px;border:var(--bw,1px) solid var(--bd);border-radius:var(--r-sm,6px);background:var(--surf);color:var(--fg);font-weight:700;font-size:12px;cursor:pointer;}
+.ui-pg-b.active{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+.ui-tbl-w{overflow-x:auto;}
+table.ui-tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+table.ui-tbl th,table.ui-tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);}
+table.ui-tbl th{font-size:11px;text-transform:uppercase;background:var(--surf2);color:var(--muted);}
+.ui-prog{height:7px;border-radius:999px;background:var(--surf2);border:1px solid var(--bd);overflow:hidden;}.ui-prog>i{display:block;height:100%;background:var(--acc);}
+.ui-tl{border-left:2px solid var(--bd);padding-left:14px;display:flex;flex-direction:column;gap:10px;}
+.ui-tl-i{position:relative;}.ui-tl-i::before{content:"";position:absolute;left:-20px;top:4px;width:9px;height:9px;border-radius:999px;background:var(--acc);}
+.ui-alert{padding:9px 12px;border:1px solid var(--bd);border-left:4px solid var(--acc);border-radius:var(--r-sm,6px);background:var(--surf2);font-size:12.5px;}
+.ui-alert.ok{border-left-color:#15803D;}.ui-alert.warn{border-left-color:#B45309;}.ui-alert.err{border-left-color:#DC2626;}
+
+/* Overlays */
+.ui-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:300;padding:20px;}
+.ui-modal-bg.show{display:flex;}
+.ui-modal-box{background:var(--surf);color:var(--fg);border:var(--bw,1px) solid var(--bd);border-radius:var(--r,12px);padding:22px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);}
+.ui-drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;justify-content:flex-end;z-index:310;}
+.ui-drawer-bg.show{display:flex;}
+.ui-drawer-box{background:var(--surf);color:var(--fg);border-left:var(--bw,1px) solid var(--bd);width:360px;max-width:92vw;height:100%;padding:20px;overflow:auto;}
+.ui-toast{position:fixed;right:20px;bottom:20px;z-index:350;background:var(--acc);color:var(--acc-fg);padding:10px 16px;border-radius:var(--r-sm,8px);font-weight:700;font-size:12.5px;box-shadow:0 10px 25px rgba(0,0,0,.25);display:none;}
+.ui-toast.show{display:block;}
+
+:root{--bg:#F0F4FF;--surf:#FFFFFF;--surf2:#E0E7FF;--fg:#1E1B4B;--muted:#5B5884;--acc:#FF6B8B;--acc-fg:#FFFFFF;--bd:transparent;--bw:0px;--r:26px;--r-sm:16px;--sh:8px 12px 24px rgba(99,102,241,.16),inset -4px -4px 10px rgba(99,102,241,.1),inset 4px 4px 10px #fff;--font:-apple-system,'PingFang SC',sans-serif;} body{background:linear-gradient(135deg,#EEF2FF,#FCE7F3);}
+.gn{max-width:1260px;margin:0 auto;padding:22px;display:flex;flex-direction:column;gap:18px;}</style>
+</head>
+<body>
+<main class="gn"><header class="ui-card ui-flex-between"><div><span class="ui-badge acc">#14 居中胶囊顶栏+蓬松软糖卡片流</span><h1 style="font-size:24px;margin-top:4px">3D充气黏土拟态创意站</h1></div><div class="ui-row"><button class="ui-btn" onclick="uiDrawer.classList.add('show')">侧边抽屉</button><button class="ui-btn ui-btn-pri" onclick="uiModal.classList.add('show')">全局弹窗</button></div></header><div class="ui-g4">
+      <div class="ui-card"><div class="ui-flex-between"><span class="ui-muted" style="font-size:11.5px">总请求量</span><span style="color:var(--acc)"><svg width="80" height="24" viewBox="0 0 80 24" fill="none"><polyline points="2,20 16,14 30,17 44,8 58,11 78,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="ui-mono" style="font-size:22px;font-weight:900;margin:4px 0">1.42M</div><span class="ui-badge ok">▲ +14.2%</span></div>
+      <div class="ui-card"><div class="ui-flex-between"><span class="ui-muted" style="font-size:11.5px">平均延迟</span><span style="color:#10B981"><svg width="80" height="24" viewBox="0 0 80 24" fill="none"><polyline points="2,20 16,14 30,17 44,8 58,11 78,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="ui-mono" style="font-size:22px;font-weight:900;margin:4px 0">18ms</div><span class="ui-badge ok">▼ -4.1ms</span></div>
+      <div class="ui-card"><div class="ui-flex-between"><span class="ui-muted" style="font-size:11.5px">健康度 SLA</span><span style="color:var(--acc)"><svg width="80" height="24" viewBox="0 0 80 24" fill="none"><polyline points="2,20 16,14 30,17 44,8 58,11 78,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="ui-mono" style="font-size:22px;font-weight:900;margin:4px 0">99.98%</div><span class="ui-badge acc">稳定</span></div>
+      <div class="ui-card"><div class="ui-flex-between"><span class="ui-muted" style="font-size:11.5px">待处理告警</span><span style="color:#EF4444"><svg width="80" height="24" viewBox="0 0 80 24" fill="none"><polyline points="2,20 16,14 30,17 44,8 58,11 78,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="ui-mono" style="font-size:22px;font-weight:900;margin:4px 0">03</div><span class="ui-badge err">需关注</span></div>
+    </div><div class="ui-g2"><div class="ui-card"><div class="ui-col">
+      <div class="ui-row">
+        <button class="ui-btn ui-btn-pri" onclick="uiModal.classList.add('show')">主操作 Modal</button>
+        <button class="ui-btn ui-btn-sub" onclick="uiDrawer.classList.add('show')">滑出抽屉</button>
+        <button class="ui-btn" onclick="uiToast('触发普通按钮')">描边按钮</button>
+        <button class="ui-btn ui-btn-err" onclick="uiToast('触发高危警告')">危险</button>
+        <button class="ui-btn" disabled>禁用</button>
+      </div>
+      <div class="ui-g2">
+        <input class="ui-input" placeholder="搜索模块、标签或 ID..." />
+        <div class="ui-sel"><button type="button" class="ui-sel-b"><span class="ui-sel-l">全部状态</span><span>▾</span></button><div class="ui-sel-m"><div class="ui-sel-o active">全部状态</div><div class="ui-sel-o">仅看运行中</div><div class="ui-sel-o">仅看异常告警</div></div></div>
+      </div>
+      <div class="ui-sl"><div class="ui-sl-tr"><div class="ui-sl-fl" style="width:74%"></div></div><span class="ui-sl-v">74%</span></div>
+      <div class="ui-row"><div class="ui-ck on"><div class="ui-ck-b">✓</div><span>启用缓存</span></div><div class="ui-ck"><div class="ui-ck-b"></div><span>严格校验</span></div><div class="ui-rd on" data-g="r1"><div class="ui-rd-d"></div><span>标准</span></div><div class="ui-rd" data-g="r1"><div class="ui-rd-d"></div><span>紧凑</span></div><div class="ui-sw on"><div class="ui-sw-tr"><div class="ui-sw-th"></div></div><span>实时同步</span></div></div>
+    </div></div><div class="ui-card"><div class="ui-col">
+      <div class="ui-tabs">
+        <div class="ui-tab-h"><button class="ui-tab-b active">概览配置</button><button class="ui-tab-b">权限策略</button><button class="ui-tab-b">审计日志</button></div>
+        <div class="ui-tab-p active">当前面板支持零原生交互切换，内置状态持久化与响应式适配。</div>
+        <div class="ui-tab-p">已开启 RBAC 角色隔离，仅管理员可执行高危删除与部署操作。</div>
+        <div class="ui-tab-p">最近 24 小时共记录 1,420 条 API 审计流水，异常率为 0.02%。</div>
+      </div>
+      <div>
+        <div class="ui-acc-i open"><button class="ui-acc-h"><span>折叠面板 01 · 如何直接复用这套模板？</span><span>+</span></button><div class="ui-acc-b">所有样式与交互均封装在当前单文件内，复制对应区块即可直接落地。</div></div>
+        <div class="ui-acc-i"><button class="ui-acc-h"><span>折叠面板 02 · 零原生控件兼容说明</span><span>+</span></button><div class="ui-acc-b">下拉、开关、滑块、复选均使用纯 DOM 实现，彻底消除浏览器默认丑样式。</div></div>
+      </div>
+      <div class="ui-pg"><button class="ui-pg-b">«</button><button class="ui-pg-b active">1</button><button class="ui-pg-b">2</button><button class="ui-pg-b">3</button><button class="ui-pg-b">»</button></div>
+    </div></div></div><div class="ui-card"><div class="ui-tbl-w"><table class="ui-tbl">
+      <thead><tr><th>ID</th><th>模块 / 任务</th><th>负责人</th><th>状态</th><th>进度</th><th>操作</th></tr></thead>
+      <tbody>
+        <tr><td class="ui-mono">#101</td><td><b>核心网关重构</b></td><td>Alex</td><td><span class="ui-badge ok">运行中</span></td><td class="ui-mono">100%</td><td><button class="ui-btn ui-btn-sm" onclick="uiDrawer.classList.add('show')">配置</button></td></tr>
+        <tr><td class="ui-mono">#102</td><td><b>零原生表单引擎</b></td><td>Mina</td><td><span class="ui-badge warn">评审中</span></td><td class="ui-mono">76%</td><td><button class="ui-btn ui-btn-sm" onclick="uiDrawer.classList.add('show')">配置</button></td></tr>
+        <tr><td class="ui-mono">#103</td><td><b>边缘节点调度</b></td><td>Ken</td><td><span class="ui-badge acc">灰度中</span></td><td class="ui-mono">54%</td><td><button class="ui-btn ui-btn-sm" onclick="uiDrawer.classList.add('show')">配置</button></td></tr>
+        <tr><td class="ui-mono">#104</td><td><b>告警规则引擎</b></td><td>Sora</td><td><span class="ui-badge err">待修复</span></td><td class="ui-mono">28%</td><td><button class="ui-btn ui-btn-sm" onclick="uiModal.classList.add('show')">处理</button></td></tr>
+      </tbody></table></div></div><div class="ui-card"><div class="ui-col">
+      <div class="ui-tl">
+        <div class="ui-tl-i"><div class="ui-mono ui-muted" style="font-size:11px">14:20 · 今日</div><b>完成 v2.4 生产环境灰度发布</b></div>
+        <div class="ui-tl-i"><div class="ui-mono ui-muted" style="font-size:11px">11:05 · 今日</div><b>零原生自定义下拉与滑块全量上线</b></div>
+        <div class="ui-tl-i"><div class="ui-mono ui-muted" style="font-size:11px">昨日 · 19:30</div><b>新增边缘节点自动故障转移策略</b></div>
+      </div>
+      <div class="ui-alert ok"><b>系统正常：</b>全部 12 个区域节点响应延迟低于 25ms。</div>
+      <div class="ui-alert warn"><b>资源预警：</b>存储集群使用率已达 82%，建议及时扩容。</div>
+    </div></div></main>
+
+<div class="ui-modal-bg" id="uiModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="ui-modal-box">
+    <div class="ui-flex-between" style="margin-bottom:12px">
+      <h3 style="margin:0;font-size:16px">全局操作确认 (Modal)</h3>
+      <button class="ui-btn ui-btn-sm" onclick="uiModal.classList.remove('show')">✕</button>
+    </div>
+    <p class="ui-muted" style="margin:0 0 16px;font-size:13px">这是一个 100% 零原生、完全继承当前模板设计语言的模态弹窗，支持点击遮罩或按钮关闭。</p>
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px">执行备注</div>
+      <input class="ui-input" placeholder="输入本次操作说明..." />
+    </div>
+    <div class="ui-flex-end">
+      <button class="ui-btn ui-btn-sm" onclick="uiModal.classList.remove('show')">取消</button>
+      <button class="ui-btn ui-btn-sm ui-btn-pri" onclick="uiModal.classList.remove('show');uiToast('操作已确认执行')">确认执行</button>
+    </div>
+  </div>
+</div>
+<div class="ui-drawer-bg" id="uiDrawer" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="ui-drawer-box">
+    <div class="ui-flex-between" style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--bd)">
+      <h3 style="margin:0;font-size:16px">侧边配置抽屉 (Drawer)</h3>
+      <button class="ui-btn ui-btn-sm" onclick="uiDrawer.classList.remove('show')">✕</button>
+    </div>
+    <div class="ui-col" style="gap:14px">
+      <p class="ui-muted" style="margin:0;font-size:12.5px">用于承载详情编辑、高级筛选或长表单，不打断主页面浏览。</p>
+      <div><div style="font-size:12px;font-weight:700;margin-bottom:6px">目标环境</div>
+        <div class="ui-sel"><button type="button" class="ui-sel-b"><span class="ui-sel-l">生产环境 Production</span><span>▾</span></button>
+          <div class="ui-sel-m"><div class="ui-sel-o active">生产环境 Production</div><div class="ui-sel-o">预发环境 Staging</div><div class="ui-sel-o">本地沙盒 Local</div></div>
+        </div>
+      </div>
+      <div><div style="font-size:12px;font-weight:700;margin-bottom:6px">详细备注</div><textarea class="ui-ta" rows="4" placeholder="支持多行文本输入..."></textarea></div>
+      <div class="ui-sw on"><div class="ui-sw-tr"><div class="ui-sw-th"></div></div><span>保存后立即同步</span></div>
+      <button class="ui-btn ui-btn-pri" style="width:100%" onclick="uiDrawer.classList.remove('show');uiToast('抽屉配置已保存')">保存配置</button>
+    </div>
+  </div>
+</div>
+<div class="ui-toast" id="uiToastEl"></div>
+<script>
+let _ut;
+function uiToast(m){const e=document.getElementById('uiToastEl');e.textContent=m;e.classList.add('show');clearTimeout(_ut);_ut=setTimeout(()=>e.classList.remove('show'),2200);}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('.ui-sel-b');
+  if(sb){const w=sb.closest('.ui-sel');const o=w.classList.contains('open');document.querySelectorAll('.ui-sel.open').forEach(x=>x.classList.remove('open'));if(!o)w.classList.add('open');return;}
+  const so=e.target.closest('.ui-sel-o');
+  if(so){const w=so.closest('.ui-sel');w.querySelector('.ui-sel-l').textContent=so.textContent;w.querySelectorAll('.ui-sel-o').forEach(x=>x.classList.remove('active'));so.classList.add('active');w.classList.remove('open');uiToast('已选择: '+so.textContent);return;}
+  if(!e.target.closest('.ui-sel'))document.querySelectorAll('.ui-sel.open').forEach(x=>x.classList.remove('open'));
+  const sw=e.target.closest('.ui-sw');if(sw){sw.classList.toggle('on');return;}
+  const ck=e.target.closest('.ui-ck');if(ck){ck.classList.toggle('on');ck.querySelector('.ui-ck-b').textContent=ck.classList.contains('on')?'✓':'';return;}
+  const rd=e.target.closest('.ui-rd');if(rd){const g=rd.dataset.g||'g1';document.querySelectorAll('.ui-rd[data-g="'+g+'"]').forEach(x=>x.classList.remove('on'));rd.classList.add('on');return;}
+  const sl=e.target.closest('.ui-sl-tr');if(sl){const r=sl.getBoundingClientRect();const p=Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100)));sl.querySelector('.ui-sl-fl').style.width=p+'%';const v=sl.parentElement.querySelector('.ui-sl-v');if(v)v.textContent=p+'%';return;}
+  const tb=e.target.closest('.ui-tab-b');if(tb){const wrap=tb.closest('.ui-tabs');const idx=[...tb.parentElement.children].indexOf(tb);tb.parentElement.querySelectorAll('.ui-tab-b').forEach((b,i)=>b.classList.toggle('active',i===idx));wrap.querySelectorAll('.ui-tab-p').forEach((p,i)=>p.classList.toggle('active',i===idx));return;}
+  const ah=e.target.closest('.ui-acc-h');if(ah){ah.parentElement.classList.toggle('open');return;}
+  const pg=e.target.closest('.ui-pg-b');if(pg){pg.parentElement.querySelectorAll('.ui-pg-b').forEach(b=>b.classList.remove('active'));pg.classList.add('active');}
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>03 · 实时集群运维与遥测监控大屏 (OPS TELEMETRY)</title>
+<style>
+  *{box-sizing:border-box;}
+  :root{
+    --bg:#05080F;--surf:#0B101C;--surf2:#12192B;--fg:#E2E8F0;--muted:#64748B;
+    --cyan:#06B6D4;--ok:#10B981;--warn:#F59E0B;--err:#EF4444;--bd:#1E293B;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:12.5px;min-height:100vh;display:flex;flex-direction:column;}
+  .ticker{height:40px;background:#080D18;border-bottom:1px solid var(--bd);padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .led{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--ok);box-shadow:0 0 8px var(--ok);}
+  .led.w{background:var(--warn);box-shadow:0 0 8px var(--warn);}
+  .led.e{background:var(--err);box-shadow:0 0 8px var(--err);}
+  .grid{flex:1;display:grid;grid-template-columns:260px 1fr 300px;gap:10px;padding:10px;min-height:calc(100vh - 40px);}
+  @media(max-width:1080px){.grid{grid-template-columns:1fr;}}
+  .pane{background:var(--surf);border:1px solid var(--bd);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:12px;}
+  .p-hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--bd);font-weight:700;color:var(--cyan);font-size:11.5px;letter-spacing:.06em;}
+  .node-row{padding:10px;border:1px solid var(--bd);border-radius:5px;background:var(--surf2);cursor:pointer;display:flex;flex-direction:column;gap:6px;}
+  .node-row.active,.node-row:hover{border-color:var(--cyan);}
+  .bar{height:5px;background:#05080F;border-radius:2px;overflow:hidden;}.bar>i{display:block;height:100%;background:var(--cyan);}
+  .rack{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .blade{padding:10px;border:1px solid var(--bd);background:#080D18;border-radius:4px;cursor:pointer;}
+  .blade:hover{border-color:var(--cyan);}
+  .log-box{flex:1;min-height:220px;max-height:280px;overflow:auto;background:#030509;border:1px solid var(--bd);border-radius:4px;padding:10px;line-height:1.7;font-size:11.5px;}
+  .btn{padding:5px 10px;border:1px solid var(--bd);background:var(--surf2);color:var(--fg);font-family:inherit;font-size:11.5px;cursor:pointer;border-radius:4px;}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan);}
+  .btn-c{background:var(--cyan);color:#05080F;border-color:var(--cyan);font-weight:800;}
+  .c-sw{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:6px 0;}
+  .c-sw-t{width:34px;height:18px;border-radius:999px;background:#1E293B;position:relative;}.c-sw-k{width:12px;height:12px;border-radius:50%;background:#94A3B8;position:absolute;top:3px;left:3px;transition:left .15s;}
+  .c-sw.on .c-sw-t{background:var(--cyan);}.c-sw.on .c-sw-k{left:19px;background:#05080F;}
+  .c-sl-t{height:6px;background:#1E293B;border-radius:3px;cursor:pointer;margin-top:6px;overflow:hidden;}.c-sl-f{height:100%;background:var(--warn);pointer-events:none;}
+  .m-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:200;}
+  .m-bg.show{display:flex;}
+  .m-box{width:440px;max-width:92vw;background:var(--surf);border:1px solid var(--cyan);padding:20px;border-radius:6px;}
+</style>
+</head>
+<body>
+<header class="ticker">
+  <div style="display:flex;align-items:center;gap:12px"><span class="led"></span><b>OPS-CENTER // 03 实时集群监控大屏</b><span style="color:var(--muted)">REGION: AP-NORTHEAST-1</span></div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <span>QPS: <b style="color:var(--cyan)">42,810/s</b></span>
+    <span>P99: <b style="color:var(--ok)">19.4ms</b></span>
+    <button class="btn btn-c" onclick="incModal.classList.add('show')">⚡ 应急预案</button>
+  </div>
+</header>
+
+<div class="grid">
+  <!-- Left: Cluster Nodes -->
+  <aside class="pane">
+    <div class="p-hd"><span>CLUSTER NODES (4)</span><span>HEALTH</span></div>
+    <div class="node-row active" onclick="selectNode(this,'k8s-tokyo-01')"><div style="display:flex;justify-content:space-between"><b>k8s-tokyo-01</b><span class="led"></span></div><div style="color:var(--muted);font-size:11px">CPU 38% · MEM 62%</div><div class="bar"><i style="width:38%"></i></div></div>
+    <div class="node-row" onclick="selectNode(this,'k8s-tokyo-02')"><div style="display:flex;justify-content:space-between"><b>k8s-tokyo-02</b><span class="led"></span></div><div style="color:var(--muted);font-size:11px">CPU 51% · MEM 70%</div><div class="bar"><i style="width:51%"></i></div></div>
+    <div class="node-row" onclick="selectNode(this,'k8s-singapore-01')"><div style="display:flex;justify-content:space-between"><b>k8s-singapore-01</b><span class="led w"></span></div><div style="color:var(--muted);font-size:11px">CPU 84% · MEM 88%</div><div class="bar"><i style="width:84%;background:var(--warn)"></i></div></div>
+    <div class="node-row" onclick="selectNode(this,'gpu-inference-09')"><div style="display:flex;justify-content:space-between"><b>gpu-inference-09</b><span class="led e"></span></div><div style="color:var(--muted);font-size:11px">TEMP 89°C · OVERLOAD</div><div class="bar"><i style="width:96%;background:var(--err)"></i></div></div>
+  </aside>
+
+  <!-- Center: Telemetry Chart + Rack Matrix + Live Logs -->
+  <main class="pane">
+    <div class="p-hd"><span id="nodeTitle">TELEMETRY :: k8s-tokyo-01</span><span>LIVE STREAM</span></div>
+    <svg viewBox="0 0 640 130" style="width:100%;height:130px;background:#05080F;border:1px solid var(--bd);border-radius:4px">
+      <polyline points="0,95 40,82 80,88 120,60 160,72 200,45 240,58 280,40 320,66 360,52 400,32 440,48 480,38 520,54 560,28 600,42 640,30" fill="none" stroke="#06B6D4" stroke-width="2"/>
+      <polyline points="0,110 80,104 160,96 240,99 320,88 400,92 480,84 560,78 640,82" fill="none" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 3"/>
+    </svg>
+
+    <div class="p-hd"><span>SERVER BLADE MATRIX (8/8)</span><span>CLICK TO PING</span></div>
+    <div class="rack">
+      <div class="blade"><div style="display:flex;justify-content:space-between"><b>B-01</b><span class="led"></span></div><div style="color:var(--muted);font-size:11px">12ms</div></div>
+      <div class="blade"><div style="display:flex;justify-content:space-between"><b>B-02</b><span class="led"></span></div><div style="color:var(--muted);font-size:11px">14ms</div></div>
+      <div class="blade"><div style="display:flex;justify-content:space-between"><b>B-03</b><span class="led w"></span></div><div style="color:var(--muted);font-size:11px">68ms</div></div>
+      <div class="blade"><div style="display:flex;justify-content:space-between"><b>B-04</b><span class="led"></span></div><div style="color:var(--muted);font-size:11px">11ms</div></div>
+      <div class="blade"><div style="display:flex;justify-content:space-between"><b>B-05</b><span class="led"></span></div><div style="color:var(--muted);font-size:11px">16ms</div></div>
+      <div class="blade"><div style="display:flex;justify-content:space-between"><b>B-06</b><span class="led e"></span></div><div style="color:var(--muted);font-size:11px">TIMEOUT</div></div>
+      <div class="blade"><div style="display:flex;justify-content:space-between"><b>B-07</b><span class="led"></span></div><div style="color:var(--muted);font-size:11px">13ms</div></div>
+      <div class="blade"><div style="display:flex;justify-content:space-between"><b>B-08</b><span class="led"></span></div><div style="color:var(--muted);font-size:11px">15ms</div></div>
+    </div>
+
+    <div class="p-hd">
+      <span>LIVE LOG STREAM</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn" onclick="filterLog('ALL')">ALL</button>
+        <button class="btn" onclick="filterLog('WARN')">WARN</button>
+        <button class="btn" onclick="filterLog('ERR')">ERR</button>
+        <button class="btn" onclick="logBox.innerHTML=''">CLEAR</button>
+      </div>
+    </div>
+    <div class="log-box" id="logBox">
+      <div data-lv="INFO"><span style="color:var(--ok)">[14:04:12 INFO]</span> gateway: upstream pool synced (8 nodes healthy)</div>
+      <div data-lv="WARN"><span style="color:var(--warn)">[14:04:15 WARN]</span> k8s-singapore-01: memory pressure > 85%, triggering GC</div>
+      <div data-lv="ERR"><span style="color:var(--err)">[14:04:18 ERR ]</span> gpu-inference-09: thermal throttle detected on CUDA:0</div>
+      <div data-lv="INFO"><span style="color:var(--ok)">[14:04:21 INFO]</span> autoscaler: spun up replica pod-7f9a2 in 1.8s</div>
+    </div>
+  </main>
+
+  <!-- Right: Alert Rules & Threshold Controls -->
+  <aside class="pane">
+    <div class="p-hd"><span>ALERT THRESHOLDS</span><span>POLICY</span></div>
+    <div>
+      <div style="display:flex;justify-content:space-between"><span>CPU 告警阈值</span><b id="cpuV" style="color:var(--warn)">80%</b></div>
+      <div class="c-sl-t" onclick="setThr(event,this,'cpuV')"><div class="c-sl-f" style="width:80%"></div></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between"><span>GPU 温度上限</span><b id="tmpV" style="color:var(--warn)">85%</b></div>
+      <div class="c-sl-t" onclick="setThr(event,this,'tmpV')"><div class="c-sl-f" style="width:85%"></div></div>
+    </div>
+    <div style="border-top:1px solid var(--bd);padding-top:10px">
+      <div class="c-sw on" onclick="this.classList.toggle('on')"><span>自动故障转移</span><div class="c-sw-t"><div class="c-sw-k"></div></div></div>
+      <div class="c-sw on" onclick="this.classList.toggle('on')"><span>PagerDuty 电话告警</span><div class="c-sw-t"><div class="c-sw-k"></div></div></div>
+      <div class="c-sw" onclick="this.classList.toggle('on')"><span>维护静默模式</span><div class="c-sw-t"><div class="c-sw-k"></div></div></div>
+    </div>
+    <button class="btn btn-c" style="margin-top:auto;padding:9px" onclick="incModal.classList.add('show')">下发策略到全部节点</button>
+  </aside>
+</div>
+
+<div class="m-bg" id="incModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="m-box">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="color:var(--cyan)">⚡ 执行集群应急预案</b><button class="btn" onclick="incModal.classList.remove('show')">✕</button></div>
+    <p style="color:var(--muted);margin:0 0 14px">将立即把高负载节点 `gpu-inference-09` 的流量切至东京备用池，预计耗时 800ms。</p>
+    <div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn" onclick="incModal.classList.remove('show')">取消</button><button class="btn btn-c" onclick="incModal.classList.remove('show');logBox.innerHTML+='<div data-lv=INFO><span style=color:var(--cyan)>[EXEC]</span> Failover completed in 640ms.</div>'">确认切流</button></div>
+  </div>
+</div>
+<script>
+function selectNode(el,name){document.querySelectorAll('.node-row').forEach(x=>x.classList.remove('active'));el.classList.add('active');nodeTitle.textContent='TELEMETRY :: '+name;}
+function filterLog(lv){logBox.querySelectorAll('div').forEach(d=>d.style.display=(lv==='ALL'||d.dataset.lv===lv)?'':'none');}
+function setThr(e,tr,id){const r=tr.getBoundingClientRect();const p=Math.max(10,Math.min(100,Math.round((e.clientX-r.left)/r.width*100)));tr.querySelector('.c-sl-f').style.width=p+'%';document.getElementById(id).textContent=p+'%';}
+</script>
+</body>
+</html>

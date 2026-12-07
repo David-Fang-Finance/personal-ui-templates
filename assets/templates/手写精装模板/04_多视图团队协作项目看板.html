@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>04 · 多视图团队协作与项目看板 (FLOWSPACE)</title>
+<style>
+  *{box-sizing:border-box;}
+  :root{
+    --bg:#F8FAFC;--surf:#FFFFFF;--surf2:#F1F5F9;--fg:#0F172A;--muted:#64748B;
+    --acc:#4F46E5;--bd:#E2E8F0;--font:-apple-system,'PingFang SC',sans-serif;
+  }
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13.5px;height:100vh;overflow:hidden;}
+  .shell{display:grid;grid-template-columns:56px 210px 1fr 310px;height:100vh;}
+  @media(max-width:1100px){.shell{grid-template-columns:1fr;height:auto;overflow:auto;} body{height:auto;overflow:auto;}}
+  .rail{background:#0F172A;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:12px;}
+  .r-btn{width:36px;height:36px;border-radius:10px;border:none;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:15px;}
+  .r-btn.on{background:var(--acc);}
+  .tree{background:var(--surf);border-right:1px solid var(--bd);padding:16px 12px;display:flex;flex-direction:column;gap:6px;}
+  .t-i{padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--muted);}
+  .t-i.on,.t-i:hover{background:var(--surf2);color:var(--fg);font-weight:600;}
+  .center{display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+  .c-hd{padding:12px 20px;background:var(--surf);border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  .v-tabs{display:inline-flex;background:var(--surf2);padding:3px;border-radius:8px;gap:2px;}
+  .v-tabs button{border:none;background:transparent;padding:5px 12px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;}
+  .v-tabs button.on{background:#fff;color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.1);}
+  .c-body{flex:1;overflow:auto;padding:18px;}
+  /* Kanban */
+  .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start;}
+  @media(max-width:860px){.lanes{grid-template-columns:1fr;}}
+  .lane{background:var(--surf2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;}
+  .t-card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .t-card.sel{border-color:var(--acc);box-shadow:0 0 0 2px rgba(79,70,229,.15);}
+  .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;display:inline-block;}
+  .p0{background:#FEE2E2;color:#B91C1C;}.p1{background:#FEF3C7;color:#B45309;}.p2{background:#E0E7FF;color:#4338CA;}
+  /* Inspector */
+  .insp{background:var(--surf);border-left:1px solid var(--bd);padding:18px;display:flex;flex-direction:column;gap:14px;overflow:auto;}
+  .btn{padding:7px 13px;border-radius:8px;border:1px solid var(--bd);background:#fff;cursor:pointer;font-weight:600;font-size:12.5px;}
+  .btn-pri{background:var(--acc);color:#fff;border-color:var(--acc);}
+  .c-sel{position:relative;}.c-sel-b{width:100%;display:flex;justify-content:space-between;padding:7px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--surf2);cursor:pointer;font-size:12.5px;}
+  .c-sel-m{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--bd);border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.12);display:none;z-index:50;}
+  .c-sel.open .c-sel-m{display:block;}.c-sel-o{padding:7px 10px;cursor:pointer;font-size:12.5px;}.c-sel-o:hover{background:var(--acc);color:#fff;}
+  .c-ck{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;padding:4px 0;}
+  .c-ck-b{width:16px;height:16px;border-radius:4px;border:1.5px solid #94A3B8;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;}
+  .c-ck.on .c-ck-b{background:var(--acc);border-color:var(--acc);color:#fff;}
+  .view-pane{display:none;}.view-pane.on{display:block;}
+  .g-bar{height:24px;border-radius:6px;background:var(--acc);color:#fff;font-size:11.5px;display:flex;align-items:center;padding:0 10px;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail">
+    <button class="r-btn on" title="项目">❖</button>
+    <button class="r-btn" title="文档">📄</button>
+    <button class="r-btn" title="日历">📅</button>
+    <button class="r-btn" style="margin-top:auto" title="设置">⚙</button>
+  </nav>
+
+  <aside class="tree">
+    <b style="padding:0 8px 8px">FLOWSPACE</b>
+    <div style="font-size:11px;color:var(--muted);padding:4px 8px">冲刺项目</div>
+    <div class="t-i on">🚀 Q4 核心架构升级</div>
+    <div class="t-i">🎨 设计系统 v3.0</div>
+    <div class="t-i">📱 移动端适配计划</div>
+    <div style="font-size:11px;color:var(--muted);padding:12px 8px 4px">快捷筛选</div>
+    <div class="t-i">🔥 仅看 P0 紧急</div>
+    <div class="t-i">👤 分配给我的 (5)</div>
+  </aside>
+
+  <main class="center">
+    <header class="c-hd">
+      <div style="display:flex;align-items:center;gap:12px">
+        <b>04 · Q4 核心架构升级</b>
+        <div class="v-tabs" id="vTabs">
+          <button class="on" onclick="swView(0,this)">看板视图</button>
+          <button onclick="swView(1,this)">清单视图</button>
+          <button onclick="swView(2,this)">排期甘特</button>
+        </div>
+      </div>
+      <button class="btn btn-pri" onclick="addTask()">+ 新建任务</button>
+    </header>
+
+    <div class="c-body">
+      <!-- View 1: Kanban -->
+      <div class="view-pane on" id="v0">
+        <div class="lanes">
+          <div class="lane" id="laneTodo">
+            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:12.5px"><span>待办 TODO</span><span>2</span></div>
+            <div class="t-card sel" onclick="pickTask(this,'重构自定义下拉选择器','P0','待办')"><span class="tag p0">P0 紧急</span><b>重构自定义下拉选择器</b><div style="color:var(--muted);font-size:12px">彻底替换所有原生 select · 2/4 子任务</div></div>
+            <div class="t-card" onclick="pickTask(this,'补充键盘快捷键导航','P2','待办')"><span class="tag p2">P2 常规</span><b>补充键盘快捷键导航</b><div style="color:var(--muted);font-size:12px">支持 ⌘K 唤起与方向键切换</div></div>
+          </div>
+          <div class="lane">
+            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:12.5px"><span>进行中 IN PROGRESS</span><span>2</span></div>
+            <div class="t-card" onclick="pickTask(this,'设计 5 套完全独立精装模板','P0','进行中')"><span class="tag p0">P0 紧急</span><b>设计 5 套完全独立精装模板</b><div style="color:var(--muted);font-size:12px">手写架构，绝不复用积木块</div></div>
+            <div class="t-card" onclick="pickTask(this,'暗黑模式对比度校验','P1','进行中')"><span class="tag p1">P1 重要</span><b>暗黑模式对比度校验</b><div style="color:var(--muted);font-size:12px">WCAG AA 级 ≥ 4.5:1</div></div>
+          </div>
+          <div class="lane">
+            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:12.5px"><span>已完成 DONE</span><span>1</span></div>
+            <div class="t-card" onclick="pickTask(this,'Cloudflare Pages 自动部署','P2','已完成')"><span class="tag p2">P2 常规</span><b>Cloudflare Pages 自动部署</b><div style="color:var(--muted);font-size:12px">已绑定自定义域名与 HTTPS</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 2: List -->
+      <div class="view-pane" id="v1">
+        <div style="background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden">
+          <div style="padding:12px 16px;border-bottom:1px solid var(--bd);display:grid;grid-template-columns:80px 1fr 100px 100px;font-weight:700;background:var(--surf2);font-size:12px"><span>优先级</span><span>任务名称</span><span>阶段</span><span>负责人</span></div>
+          <div style="padding:12px 16px;border-bottom:1px solid var(--bd);display:grid;grid-template-columns:80px 1fr 100px 100px;align-items:center"><span class="tag p0">P0</span><b>重构自定义下拉选择器</b><span>待办</span><span>Alex</span></div>
+          <div style="padding:12px 16px;border-bottom:1px solid var(--bd);display:grid;grid-template-columns:80px 1fr 100px 100px;align-items:center"><span class="tag p0">P0</span><b>设计 5 套完全独立精装模板</b><span>进行中</span><span>Mina</span></div>
+          <div style="padding:12px 16px;display:grid;grid-template-columns:80px 1fr 100px 100px;align-items:center"><span class="tag p1">P1</span><b>暗黑模式对比度校验</b><span>进行中</span><span>Ken</span></div>
+        </div>
+      </div>
+
+      <!-- View 3: Timeline -->
+      <div class="view-pane" id="v2">
+        <div style="background:#fff;border:1px solid var(--bd);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center"><b>W1 · 架构定型</b><div class="g-bar" style="width:42%">12/01 - 12/07</div></div>
+          <div style="display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center"><b>W2 · 零原生组件</b><div class="g-bar" style="width:48%;margin-left:22%;background:#0EA5E9">12/05 - 12/14</div></div>
+          <div style="display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center"><b>W3 · 灰度上线</b><div class="g-bar" style="width:35%;margin-left:58%;background:#10B981">12/15 - 12/22</div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="insp">
+    <div style="font-size:11px;color:var(--muted);font-weight:700">TASK INSPECTOR</div>
+    <h3 id="insTitle" style="margin:0">重构自定义下拉选择器</h3>
+    <div><div style="font-size:12px;color:var(--muted);margin-bottom:5px">流转状态</div>
+      <div class="c-sel"><button type="button" class="c-sel-b"><span class="c-sel-l" id="insSt">待办</span><span>▾</span></button>
+        <div class="c-sel-m"><div class="c-sel-o">待办</div><div class="c-sel-o">进行中</div><div class="c-sel-o">已完成</div></div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">子任务清单</div>
+      <div class="c-ck on" onclick="tgCk(this)"><span class="c-ck-b">✓</span><span>移除全部原生 select 标签</span></div>
+      <div class="c-ck on" onclick="tgCk(this)"><span class="c-ck-b">✓</span><span>支持点击外部自动收起</span></div>
+      <div class="c-ck" onclick="tgCk(this)"><span class="c-ck-b"></span><span>补充键盘上下键选择</span></div>
+    </div>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--bd);padding-top:12px">
+      <textarea id="cmtIn" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);font-family:inherit;font-size:12.5px" placeholder="写一条协作评论..."></textarea>
+      <button class="btn btn-pri" onclick="if(cmtIn.value.trim()){cmtIn.value='';alert('评论已发布');}">发送评论</button>
+    </div>
+  </aside>
+</div>
+<script>
+function swView(i,btn){vTabs.querySelectorAll('button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.querySelectorAll('.view-pane').forEach((p,idx)=>p.classList.toggle('on',idx===i));}
+function pickTask(el,title,prio,st){document.querySelectorAll('.t-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');insTitle.textContent=title;insSt.textContent=st;}
+function tgCk(el){el.classList.toggle('on');el.querySelector('.c-ck-b').textContent=el.classList.contains('on')?'✓':'';}
+function addTask(){const d=document.createElement('div');d.className='t-card';d.innerHTML='<span class="tag p1">P1 新建</span><b>新协作任务 #'+(Math.floor(Math.random()*90)+10)+'</b><div style="color:var(--muted);font-size:12px">刚刚创建</div>';laneTodo.appendChild(d);}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('.c-sel-b');if(sb){sb.closest('.c-sel').classList.toggle('open');return;}
+  const so=e.target.closest('.c-sel-o');if(so){const w=so.closest('.c-sel');w.querySelector('.c-sel-l').textContent=so.textContent;w.classList.remove('open');return;}
+  if(!e.target.closest('.c-sel'))document.querySelectorAll('.c-sel.open').forEach(x=>x.classList.remove('open'));
+});
+</script>
+</body>
+</html>
